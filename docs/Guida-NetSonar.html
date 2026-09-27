@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guida a NetSonar</title>
+<style>
+  :root{
+    --fondo:#0A0F15; --sup:#121A24; --sup2:#1A2532;
+    --linea:#24303F; --lineaF:#35465A;
+    --testo:#E8EEF6; --tenue:#8C9BAD;
+    --acc:#35D399; --accScuro:#15805C;
+    --ambra:#E8B14C; --rosso:#E5705F;
+    --sans:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+    --disp:"Segoe UI Variable Display","Segoe UI Semibold","Segoe UI",system-ui,sans-serif;
+    --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fondo);color:var(--testo);
+       font-family:var(--sans);font-size:16px;line-height:1.65}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 26px 90px;
+        display:grid;grid-template-columns:200px minmax(0,1fr);gap:50px;align-items:start}
+  @media(max-width:880px){
+    .wrap{grid-template-columns:1fr;gap:0}
+    nav{position:static!important;border-right:0!important;border-bottom:1px solid var(--linea);
+        padding:0 0 18px;margin-bottom:26px}
+  }
+
+  header{grid-column:1/-1;padding:54px 0 32px;border-bottom:1px solid var(--linea);margin-bottom:38px}
+  .marchio{display:flex;align-items:center;gap:13px;margin-bottom:20px}
+  .occhio{width:34px;height:34px;flex:0 0 34px}
+  h1{font-family:var(--disp);font-size:clamp(28px,4vw,40px);line-height:1.12;
+     margin:0 0 14px;font-weight:600;letter-spacing:-.02em}
+  .catena{font-family:var(--mono);font-size:11px;letter-spacing:.16em;
+          text-transform:uppercase;color:var(--tenue);margin:0 0 6px}
+  .guida-lead{font-size:17.5px;color:var(--tenue);max-width:60ch;margin:0}
+  .firma{margin-top:22px;padding-top:16px;border-top:1px solid var(--linea);
+         font-family:var(--mono);font-size:12px;color:var(--tenue)}
+  .firma b{color:var(--acc);font-weight:500}
+
+  nav{position:sticky;top:22px;font-size:13.5px;border-right:1px solid var(--linea);padding-right:18px}
+  nav p{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+        color:var(--tenue);margin:0 0 12px}
+  nav a{display:block;color:var(--tenue);text-decoration:none;padding:7px 0 7px 12px;
+        border-left:2px solid transparent;margin-left:-14px}
+  nav a:hover{color:var(--acc);border-left-color:var(--acc)}
+
+  section{margin:0 0 56px;scroll-margin-top:22px}
+  h2{font-family:var(--disp);font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:-.015em}
+  h3{font-family:var(--sans);font-size:16px;font-weight:600;margin:28px 0 8px}
+  .lede{color:var(--tenue);font-size:15px;margin:0 0 22px;max-width:62ch}
+  p{margin:0 0 14px;max-width:66ch}
+  strong{font-weight:600}
+  code{font-family:var(--mono);font-size:.86em;background:var(--sup2);
+       padding:.14em .4em;border-radius:4px}
+
+  .card{background:var(--sup);border:1px solid var(--linea);border-radius:10px;
+        padding:20px 22px;margin:0 0 16px}
+  .card h3{margin-top:0}
+  .card p:last-child{margin-bottom:0}
+
+  .nota{border-left:3px solid var(--lineaF);background:var(--sup);
+        padding:15px 18px;margin:0 0 18px;border-radius:0 8px 8px 0}
+  .nota.ok{border-left-color:var(--acc)}
+  .nota.attenzione{border-left-color:var(--ambra)}
+  .nota.stop{border-left-color:var(--rosso)}
+  .nota .tag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+             text-transform:uppercase;display:block;margin-bottom:7px;color:var(--tenue)}
+  .nota.ok .tag{color:var(--acc)}
+  .nota.attenzione .tag{color:var(--ambra)}
+  .nota.stop .tag{color:var(--rosso)}
+  .nota p:last-child{margin-bottom:0}
+
+  ol.passi{list-style:none;counter-reset:p;padding:0;margin:0}
+  ol.passi>li{counter-increment:p;position:relative;padding:0 0 22px 44px;
+              border-left:1px solid var(--linea)}
+  ol.passi>li:last-child{border-left-color:transparent;padding-bottom:0}
+  ol.passi>li::before{content:counter(p);position:absolute;left:-13px;top:0;
+    width:26px;height:26px;border-radius:50%;background:var(--acc);color:#06231A;
+    font-family:var(--mono);font-size:12px;font-weight:600;
+    display:flex;align-items:center;justify-content:center}
+  ol.passi h3{margin:0 0 6px;font-size:15.5px}
+
+  table{border-collapse:collapse;width:100%;font-size:14px;margin:0}
+  .tw{overflow-x:auto;border:1px solid var(--linea);border-radius:10px;background:var(--sup);margin-bottom:18px}
+  th{text-align:left;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+     color:var(--tenue);font-weight:600;padding:12px 15px;border-bottom:1px solid var(--lineaF);white-space:nowrap}
+  td{padding:11px 15px;border-bottom:1px solid var(--linea);vertical-align:top;color:var(--tenue)}
+  tr:last-child td{border-bottom:0}
+  td b{color:var(--testo);font-weight:600}
+
+  .voti{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .voto{background:var(--sup);border:1px solid var(--linea);border-radius:10px;padding:16px;text-align:center}
+  .voto .l{font-family:var(--disp);font-size:26px;font-weight:600;display:block;margin-bottom:5px}
+  .voto .d{font-size:12.5px;color:var(--tenue);line-height:1.45}
+
+  footer{grid-column:1/-1;border-top:1px solid var(--linea);padding-top:22px;
+         font-family:var(--mono);font-size:11.5px;color:var(--tenue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="marchio">
+    <svg class="occhio" viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="15.5" fill="none" stroke="#15805C" stroke-width="1.3"/>
+      <circle cx="17" cy="17" r="9.5"  fill="none" stroke="#35D399" stroke-width="1.5" opacity=".85"/>
+      <circle cx="17" cy="17" r="3.6"  fill="#35D399"/>
+    </svg>
+    <div>
+      <div style="font-family:var(--disp);font-size:22px;font-weight:600">NetSonar</div>
+      <div class="catena" style="margin:2px 0 0">Analizza · Spiega · Configura</div>
+    </div>
+  </div>
+
+  <h1>La tua connessione,<br>misurata invece che indovinata</h1>
+  <p class="guida-lead">NetSonar legge com'è configurata la rete del PC, misura come si comporta davvero
+  e corregge solo ciò che serve a quella macchina. Niente valori imparati a memoria.</p>
+
+  <div class="firma">NetSonar 0.1 · di <b>Pr0n3</b> · Windows 10 e 11 · nessuna installazione</div>
+</header>
+
+<nav>
+  <p>Indice</p>
+  <a href="#cose">Cos'è</a>
+  <a href="#avvio">Come si usa</a>
+  <a href="#sicurezza">È sicuro?</a>
+  <a href="#controlli">I controlli</a>
+  <a href="#qualita">Il voto</a>
+  <a href="#interferenze">Interferenze</a>
+  <a href="#annullare">Annullare tutto</a>
+  <a href="#domande">Domande</a>
+</nav>
+
+<main>
+
+<section id="cose">
+  <h2>Cos'è</h2>
+  <p class="lede">Un assistente che guarda la rete del tuo PC e ti dice cosa non va, in italiano.</p>
+
+  <p>Quasi tutti i programmi che «ottimizzano la rete» applicano una lista di modifiche uguale per
+  tutti. Il problema è che la configurazione giusta <strong>dipende dalla tua linea e dalla tua
+  scheda</strong>: un valore perfetto su una connessione è sbagliato su un'altra.</p>
+
+  <p>NetSonar funziona al contrario. Prima misura, poi decide. È da lì che viene il nome: il sonar
+  manda impulsi e ascolta l'eco per capire cosa ha davanti — e il programma fa esattamente questo
+  con i pacchetti di rete.</p>
+
+  <div class="nota ok">
+    <span class="tag">l'esempio concreto</span>
+    <p>La dimensione massima dei pacchetti (l'MTU) su molte fibre italiane è 1492, su altre linee
+    è 1500, dietro una VPN può essere 1400. NetSonar manda pacchetti di dimensione crescente finché
+    non trova il limite reale della <em>tua</em> linea, e imposta quello. Un programma che scrivesse
+    1492 per tutti sbaglierebbe sulla maggior parte dei PC.</p>
+  </div>
+</section>
+
+<section id="avvio">
+  <h2>Come si usa</h2>
+  <p class="lede">Si copia e si apre. Non c'è nulla da installare.</p>
+
+  <ol class="passi">
+    <li>
+      <h3>Apri <code>NetSonar.exe</code></h3>
+      <p>Non serve installarlo e non serve il .NET: è tutto dentro il file. Se Windows mostra
+      un avviso di SmartScreen, è perché il programma non ha una firma digitale a pagamento:
+      clicca «Ulteriori informazioni» e poi «Esegui comunque».</p>
+    </li>
+    <li>
+      <h3>Premi «Analizza la connessione»</h3>
+      <p>Dura circa mezzo minuto. Il programma <strong>legge soltanto</strong>: non modifica
+      niente e non chiede permessi speciali.</p>
+    </li>
+    <li>
+      <h3>Leggi cosa ha trovato</h3>
+      <p>In alto compare il riassunto: quanti controlli sono a posto e quanti no. Nella sezione
+      <strong>Connessione</strong> trovi tutti i dati della tua rete spiegati uno per uno —
+      è l'equivalente di <code>ipconfig /all</code> ma leggibile.</p>
+    </li>
+    <li>
+      <h3>Scegli cosa applicare</h3>
+      <p>Nella sezione <strong>Correzioni</strong> ogni proposta ha una casella, una spiegazione
+      del perché e un'etichetta di rischio. Togli la spunta a quello che non vuoi.</p>
+    </li>
+    <li>
+      <h3>Riavvia il PC</h3>
+      <p>Alcune modifiche diventano attive solo dopo un riavvio. Usa <strong>Riavvia</strong>,
+      non «Arresta il sistema»: con l'avvio rapido di Windows attivo, lo spegnimento non
+      reinizializza i driver.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="sicurezza">
+  <h2>È sicuro?</h2>
+  <p class="lede">Le domande giuste da farsi prima di lasciar toccare il proprio PC a un programma.</p>
+
+  <div class="card">
+    <h3>L'analisi non cambia niente</h3>
+    <p>Premere «Analizza» è sempre innocuo. Il programma si avvia senza privilegi di amministratore
+    proprio perché per leggere non servono. I permessi vengono chiesti solo nel momento in cui
+    scegli di applicare qualcosa.</p>
+  </div>
+
+  <div class="card">
+    <h3>Prima di ogni modifica salva come eri messo</h3>
+    <p>Il punto di ripristino viene scritto <strong>prima</strong> di toccare qualsiasi cosa, non
+    dopo. Anche se il programma venisse chiuso a metà, i valori di partenza sono già al sicuro.
+    Li trovi in <code>%APPDATA%\NetSonar</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Non tocca antivirus né firewall</h3>
+    <p>Se trova un programma di sicurezza che interferisce col traffico, <strong>te lo dice e
+    basta</strong>. Disattivare le protezioni resta una decisione tua, da prendere nel pannello
+    di quel programma.</p>
+  </div>
+
+  <div class="card">
+    <h3>Solo modifiche misurabili</h3>
+    <p>Metà dei «trucchi per la rete» che girano sui forum non produce alcun effetto verificabile.
+    Qui dentro ci sono solo cose di cui si può misurare la differenza.</p>
+  </div>
+
+  <div class="nota attenzione">
+    <span class="tag">sui portatili</span>
+    <p>NetSonar non tocca mai le impostazioni «a batteria»: modificarle allungherebbe la durata di
+    un gioco ma distruggerebbe l'autonomia. Le correzioni riguardano solo il funzionamento
+    a corrente.</p>
+  </div>
+</section>
+
+<section id="controlli">
+  <h2>I controlli, uno per uno</h2>
+  <p class="lede">Cosa guarda e perché conta. Il programma mostra queste stesse spiegazioni accanto a ogni voce.</p>
+
+  <h3>MTU — la dimensione dei pacchetti</h3>
+  <p>È il controllo più importante. Se la scheda è impostata per spedire pacchetti più grandi di
+  quelli che la linea accetta, i pacchetti pieni <strong>spariscono senza alcun errore</strong>.</p>
+  <p>Il traffico normale si difende da solo: quando apre una connessione negozia una dimensione più
+  piccola e si adatta. Per questo navigare e scaricare continuano a funzionare e sembra tutto a posto.
+  I giochi e la chat vocale invece usano UDP, che non ha questa difesa: i loro pacchetti grossi
+  vengono buttati in silenzio. Il risultato sono disconnessioni improvvise mentre ogni test dice
+  che la connessione è perfetta.</p>
+
+  <h3>Il limitatore di rete di Windows</h3>
+  <p>Windows limita il traffico a un numero fisso di pacchetti al millisecondo <strong>quando è in
+  corso una riproduzione audio o video</strong>. Mentre giochi l'audio c'è sempre, e in vocale
+  anche: il limite si aggira sui 120 megabit al secondo, indipendentemente da quanto è veloce la
+  tua linea. Era sensato vent'anni fa, quando gestire la rete rubava potenza alla riproduzione.</p>
+
+  <h3>I risparmi energetici della scheda</h3>
+  <p>Le schede di rete hanno diverse funzioni che spengono parti del chip quando sembra inattivo.
+  Al risveglio si perdono frazioni di millisecondo: invisibili mentre si naviga, sufficienti a far
+  scattare un timeout in partita. NetSonar <strong>legge dal driver quali di queste funzioni
+  esistono davvero</strong> sulla tua scheda, invece di cercarne di predefinite: per questo
+  funziona su Realtek, Intel, Killer e sulle altre allo stesso modo.</p>
+
+  <h3>L'algoritmo di Nagle</h3>
+  <p>Una vecchia ottimizzazione che, invece di spedire subito un pacchetto piccolo, aspetta un
+  attimo per vedere se ne arriva un altro da unirgli. Ha senso per chi trasferisce file. Nei giochi
+  ogni pacchetto porta un comando ed è urgente di per sé: l'attesa diventa ritardo percepito.</p>
+
+  <h3>Condivisione degli aggiornamenti Windows</h3>
+  <p>Windows usa il tuo PC per distribuire aggiornamenti ad altri computer. Consuma banda
+  <strong>in salita</strong>, che è la risorsa più scarsa di una connessione domestica e quella che
+  serve per trasmettere in diretta e per mandare i comandi ai server di gioco. Disattivarlo non
+  impedisce di ricevere gli aggiornamenti: li scarichi direttamente da Microsoft.</p>
+
+  <div class="nota">
+    <span class="tag">nota</span>
+    <p>Se la tua scheda usa il driver generico di Microsoft invece di quello del produttore, molte
+    di queste voci non esistono proprio e il programma te lo dirà. In quel caso vale la pena
+    installare il driver dal sito del produttore della scheda madre.</p>
+  </div>
+</section>
+
+<section id="qualita">
+  <h2>Il voto sulla qualità</h2>
+  <p class="lede">La prova che distingue una connessione buona da una che sembra buona.</p>
+
+  <p>Quasi tutti misurano la velocità. Ma per giocare conta molto di più <strong>quanto peggiora la
+  latenza quando la linea è piena</strong>. Una connessione da un gigabit che sotto carico passa da
+  10 a 300 millisecondi è peggiore, per giocare, di una da cento megabit che resta a 12.</p>
+
+  <p>NetSonar misura la latenza a riposo, poi riempie la linea e la rimisura. La differenza fra le
+  due è il voto.</p>
+
+  <div class="voti">
+    <div class="voto"><span class="l" style="color:#35D399">A+</span>
+      <span class="d">La latenza non si muove. Puoi scaricare mentre giochi senza accorgertene.</span></div>
+    <div class="voto"><span class="l" style="color:#35D399">A</span>
+      <span class="d">Sale di poco. Un download non rovina la partita.</span></div>
+    <div class="voto"><span class="l" style="color:#E8B14C">B — C</span>
+      <span class="d">Aumento percepibile. Se qualcuno scarica, in gioco si sente.</span></div>
+    <div class="voto"><span class="l" style="color:#E5705F">D — F</span>
+      <span class="d">La latenza esplode. È il bufferbloat: il router accumula troppi pacchetti in coda.</span></div>
+  </div>
+
+  <p>Vengono valutati anche il <strong>jitter</strong> — quanto è regolare il ritmo con cui
+  arrivano i pacchetti, che nei giochi competitivi conta più della velocità — e la
+  <strong>perdita di pacchetti</strong>. Il voto complessivo è il peggiore dei tre: una catena vale
+  quanto il suo anello più debole.</p>
+
+  <div class="nota attenzione">
+    <span class="tag">se il voto è basso</span>
+    <p>Un voto D o F sulla tenuta sotto carico di solito non dipende dal PC ma dal router.
+    La soluzione è attivare una gestione delle code (cercala come <em>SQM</em> o <em>Smart Queue</em>
+    nelle impostazioni del router), oppure cambiare router.</p>
+  </div>
+</section>
+
+<section id="interferenze">
+  <h2>Interferenze</h2>
+  <p class="lede">Cosa si mette fra il tuo PC e Internet.</p>
+
+  <h3>Antivirus che aprono il traffico cifrato</h3>
+  <p>Per controllare il contenuto delle pagine protette, alcuni antivirus aprono la connessione,
+  la leggono e la richiudono con un certificato proprio. Tecnicamente è la stessa cosa che fa un
+  attacco «uomo nel mezzo», solo fatta da un programma che hai installato tu.</p>
+  <p>NetSonar lo scopre <strong>guardando chi firma i certificati</strong> dei siti di gioco e
+  di voce. Se il firmatario è il tuo antivirus invece del sito vero, l'ispezione c'è. Ogni
+  connessione ispezionata passa per un programma in più prima di uscire: aggiunge ritardo e
+  diventa un punto che può rompersi.</p>
+  <p>Il caso più insidioso è quando l'ispezione colpisce <em>solo alcuni</em> servizi: sono proprio
+  quelli a dare disconnessioni inspiegabili mentre tutto il resto va bene.</p>
+
+  <h3>Doppi filtri di rete</h3>
+  <p>Quando più programmi di sicurezza ispezionano il traffico, i pacchetti li attraversano in fila.
+  Non si è protetti il doppio: si raddoppiano i punti in cui qualcosa può rompersi.</p>
+
+  <h3>VPN dimenticate e proxy</h3>
+  <p>Le VPN lasciano schede di rete virtuali anche da disinstallate o spente, e alcune lasciano
+  attivi i moduli di protezione DNS. Il programma le elenca.</p>
+</section>
+
+<section id="annullare">
+  <h2>Annullare tutto</h2>
+  <p class="lede">Ogni modifica è reversibile, sempre.</p>
+
+  <p>Prima di applicare qualsiasi cosa, NetSonar scrive un file con i valori che trova in quel
+  momento. Il file sta in <code>%APPDATA%\NetSonar</code> e ha nome e data della sessione.</p>
+
+  <p>Per tornare indietro basta ricaricare quel punto di ripristino dal programma. I valori
+  vengono riscritti esattamente come erano, e la scheda riavviata.</p>
+
+  <div class="nota stop">
+    <span class="tag">se qualcosa va storto e non riesci ad aprire il programma</span>
+    <p>Il caso peggiore è restare senza rete dopo una modifica all'indirizzo IP. Si risolve così:
+    apri Impostazioni di Windows → Rete e Internet → Ethernet → Modifica assegnazione IP → scegli
+    <strong>Automatico (DHCP)</strong>. La connessione torna come prima.</p>
+  </div>
+</section>
+
+<section id="domande">
+  <h2>Domande frequenti</h2>
+
+  <div class="tw">
+  <table>
+    <tr><td style="width:36%"><b>Windows dice che il file non è sicuro</b></td>
+        <td>È SmartScreen: segnala tutti i programmi senza firma digitale, che costa centinaia di euro l'anno.
+        Clicca «Ulteriori informazioni» → «Esegui comunque».</td></tr>
+    <tr><td><b>Serve installare qualcosa?</b></td>
+        <td>No. Nemmeno il .NET: è tutto dentro l'eseguibile. Per questo pesa 64 MB.</td></tr>
+    <tr><td><b>Funziona sul Wi-Fi?</b></td>
+        <td>Sì, ma alcune correzioni riguardano solo le schede via cavo e verranno saltate.
+        Per giocare il cavo resta sempre preferibile.</td></tr>
+    <tr><td><b>Perché non trova niente da correggere?</b></td>
+        <td>Perché la tua connessione è già configurata bene. È un buon risultato, non un errore.</td></tr>
+    <tr><td><b>Devo rilanciarlo ogni tanto?</b></td>
+        <td>Conviene dopo un aggiornamento dei driver di rete o dopo aver usato altri programmi
+        di ottimizzazione: possono rimettere i valori come prima.</td></tr>
+    <tr><td><b>Raccoglie dati miei?</b></td>
+        <td>No. Non manda niente da nessuna parte. Gli unici collegamenti verso Internet sono
+        i ping di misura e i download della prova di velocità.</td></tr>
+    <tr><td><b>Posso passarlo a un amico?</b></td>
+        <td>Sì, è fatto per questo. Passa l'exe e questa guida.</td></tr>
+  </table>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  NetSonar 0.1 — di Pr0n3 · Guida aggiornata al 18 settembre 2026
+</footer>
+
+</div>
+</body>
+</html>

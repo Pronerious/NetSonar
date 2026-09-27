@@ -1,0 +1,141 @@
+﻿**********************
+Inizio trascrizione Windows PowerShell
+Ora di inizio: 20260912025853
+Nome utente: NOME-PC\UTENTE
+Esegui come utente: NOME-PC\UTENTE
+Nome configurazione: 
+Computer NOME-PC (Microsoft Windows NT 10.0.26200.0)
+Applicazione host: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:SERSTENTE\Documents\Ottimizzazione-Rete\ottimizza-gaming.ps1
+ID processo: 22832
+PSVersion: 5.1.26100.9168
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9168
+BuildVersion: 10.0.26100.9168
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Avvio: 09/12/2026 02:58:53
+Utente: NOME-PC\UTENTE
+
+=============== 0. BACKUP DEI VALORI ORIGINALI ===============
+MTU originale         : 1500
+Metrica originale     : 20
+Throttling originale  : 10
+Piano energia orig.   : 381b4222-f694-41f0-9685-ff5bb260df2e
+PnPCapabilities orig. : ASSENTE
+  GigaLite               = 1
+  AdvancedEEE            = 0
+  *ReceiveBuffers        = 1024
+  *RscIPv6               = 1
+  *TransmitBuffers       = 512
+  *FlowControl           = 3
+  EnableGreenEthernet    = 1
+  *InterruptModeration   = 1
+  *RscIPv4               = 1
+  PowerSavingMode        = 1
+  S5WakeOnLan            = 1
+  *EEE                   = 1
+  [OK]      Script di ripristino scritto in: C:SERSTENTE\Documents\Ottimizzazione-Rete\ripristina.ps1
+
+=============== 1. MTU -> 1492  (IL FIX PRINCIPALE) ===============
+  [OK]      MTU IPv4 impostato a 1492
+
+=============== 2. RIMOZIONE DEL LIMITATORE DI RETE DI WINDOWS ===============
+  [OK]      NetworkThrottlingIndex disattivato (0xFFFFFFFF)
+  [OK]      SystemResponsiveness = 10 (priorita' ai giochi)
+
+=============== 3. SCHEDA REALTEK: RISPARMIO ENERGETICO OFF, LATENZA MINIMA ===============
+  [OK]      *EEE = 0
+  [OK]      EnableGreenEthernet = 0
+  [OK]      GigaLite = 0
+  [OK]      PowerSavingMode = 0
+  [OK]      AdvancedEEE = 0
+  [OK]      *InterruptModeration = 0
+  [OK]      *FlowControl = 0
+  [OK]      *RscIPv4 = 0
+  [OK]      *RscIPv6 = 0
+  [OK]      *ReceiveBuffers = 2048
+  [OK]      *TransmitBuffers = 2048
+  [OK]      S5WakeOnLan = 0
+  [OK]      Gestione energetica del dispositivo disabilitata (PnPCapabilities=24)
+
+=============== 4. STACK TCP E LATENZA ===============
+  [OK]      RSC globale disattivato
+  [OK]      Autotuning = normal (corretto per 2.5G)
+  [OK]      RSS abilitato
+  [OK]      Congestion control = CUBIC
+  [OK]      Nagle off (TcpAckFrequency=1)
+  [OK]      Nagle off (TCPNoDelay=1)
+  [OK]      Delayed ACK off (TcpDelAckTicks=0)
+  [OK]      Metrica Ethernet = 5 (priorita' sul Wi-Fi)
+
+=============== 5. PIANO ENERGETICO: PRESTAZIONI MASSIME ===============
+  [OK]      Piano 'Prestazioni finali' attivato
+  [OK]      PCI Express ASPM disattivato (no standby del bus della scheda)
+  [OK]      Sospensione selettiva USB disattivata (mouse, cuffie)
+  [OK]      Sospensione automatica disattivata
+  [OK]      Ibernazione automatica disattivata
+  [OK]      Spegnimento automatico dischi disattivato
+  [OK]      Impostazioni energia applicate
+
+=============== 6. STOP AI LADRI DI BANDA ===============
+  [OK]      Delivery Optimization: peering disattivato
+  [OK]      GameDVR disattivato (usi OBS)
+  [OK]      Modalita' gioco di Windows attivata
+
+=============== 7. RIAVVIO DELLA SCHEDA E PULIZIA ===============
+  [OK]      Cache DNS svuotata
+  Riavvio della scheda di rete: la connessione cadra' per qualche secondo...
+  [OK]      Scheda riavviata
+
+=============== 8. VERIFICA FINALE ===============
+--- MTU E METRICA ---
+
+InterfaceAlias NlMtu InterfaceMetric
+-------------- ----- ---------------
+Ethernet        1492               5
+--- STATO SCHEDA ---
+
+Name     Status LinkSpeed
+----     ------ ---------
+Ethernet Up     2.5 Gbps
+--- PROPRIETA' APPLICATE ---
+
+RegistryKeyword      DisplayValue
+---------------      ------------
+*EEE                 Disabilitato
+*FlowControl         Disabilitato
+*InterruptModeration Disabled    
+*ReceiveBuffers      2048        
+*RscIPv4             Disabilitato
+*RscIPv6             Disabilitato
+*TransmitBuffers     2048        
+AdvancedEEE          Disabilitato
+EnableGreenEthernet  Disabilitato
+GigaLite             Disabilitato
+PowerSavingMode      Disabilitato
+S5WakeOnLan          Disabilitato
+--- LIMITATORE ---
+
+
+NetworkThrottlingIndex : 4294967295
+SystemResponsiveness   : 10
+--- PIANO ENERGETICO ---
+GUID combinazione risparmio energia: 8dfce950-17e3-4fe3-a3d2-5f130601ffca  (Prestazioni eccellenti)
+--- CONNETTIVITA' ---
+    Persi = 0 (0% persi),
+Tempo approssimativo percorsi andata/ritorno in millisecondi:
+    Minimo = 9ms, Massimo =  9ms, Medio =  9ms
+--- VERIFICA MTU REALE ---
+  1464 byte passano: MTU 1492 corretto
+
+######################################################
+#  COMPLETATO. Riavvia il PC per rendere tutto attivo.
+#  Per annullare tutto esegui: ripristina.ps1
+######################################################
+**********************
+Fine trascrizione Windows PowerShell
+Ora di fine: 20260912025910
+**********************

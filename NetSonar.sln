@@ -1,0 +1,41 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{DD3951C8-ADB8-4FB2-B167-D9988AEE4A12}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetSonar.Core", "src\NetSonar.Core\NetSonar.Core.csproj", "{6F73EA83-F747-4031-B8C6-C500C1EAFE4D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetSonar.Console", "src\NetSonar.Console\NetSonar.Console.csproj", "{ED7A2B27-2E7C-4544-9896-C39DCF3CEF14}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetSonar.App", "src\NetSonar.App\NetSonar.App.csproj", "{D4166AD4-163F-408B-86FE-4E4D5001F841}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6F73EA83-F747-4031-B8C6-C500C1EAFE4D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6F73EA83-F747-4031-B8C6-C500C1EAFE4D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6F73EA83-F747-4031-B8C6-C500C1EAFE4D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6F73EA83-F747-4031-B8C6-C500C1EAFE4D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ED7A2B27-2E7C-4544-9896-C39DCF3CEF14}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED7A2B27-2E7C-4544-9896-C39DCF3CEF14}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED7A2B27-2E7C-4544-9896-C39DCF3CEF14}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED7A2B27-2E7C-4544-9896-C39DCF3CEF14}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4166AD4-163F-408B-86FE-4E4D5001F841}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4166AD4-163F-408B-86FE-4E4D5001F841}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4166AD4-163F-408B-86FE-4E4D5001F841}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4166AD4-163F-408B-86FE-4E4D5001F841}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6F73EA83-F747-4031-B8C6-C500C1EAFE4D} = {DD3951C8-ADB8-4FB2-B167-D9988AEE4A12}
+		{ED7A2B27-2E7C-4544-9896-C39DCF3CEF14} = {DD3951C8-ADB8-4FB2-B167-D9988AEE4A12}
+		{D4166AD4-163F-408B-86FE-4E4D5001F841} = {DD3951C8-ADB8-4FB2-B167-D9988AEE4A12}
+	EndGlobalSection
+EndGlobal

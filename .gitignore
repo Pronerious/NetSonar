@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------
+#  Risultati di compilazione: si rigenerano in tre secondi da src/
+# ---------------------------------------------------------------
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.cache
+.vs/
+
+# ---------------------------------------------------------------
+#  L'eseguibile NON va nel repository.
+#
+#  Pesa 64 MB. Git conserva ogni versione per sempre: dopo dieci
+#  aggiornamenti la cronologia peserebbe 640 MB e non si potrebbe
+#  piu' ripulire senza riscriverla. I binari vanno nelle Releases
+#  di GitHub, che esistono apposta.
+#
+#  Per ricrearlo:
+#    dotnet publish src\NetSonar.App\NetSonar.App.csproj -c Release -o .
+# ---------------------------------------------------------------
+NetSonar.exe
+*.exe
+*.pdb
+
+# ---------------------------------------------------------------
+#  Fotografie della configurazione: contengono indirizzo IP, MAC e
+#  identificatori della macchina su cui sono state prese.
+#  Quelle storiche gia' versionate stanno in archivio/ e sono volute.
+# ---------------------------------------------------------------
+snapshot-*.txt
+log-ottimizzazione.txt
+log-setup.txt
+ripristino-*.json
+
+# ---------------------------------------------------------------
+#  Sistema operativo ed editor
+# ---------------------------------------------------------------
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp

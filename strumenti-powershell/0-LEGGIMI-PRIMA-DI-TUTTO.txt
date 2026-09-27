@@ -1,0 +1,140 @@
+﻿====================================================================
+  NETSONAR - assistente di connessione
+  di Pr0n3
+====================================================================
+
+  NetSonar.exe          il programma. Si apre e basta, non si installa.
+  Guida NetSonar.html   la guida completa. Passala insieme all'exe.
+  NetSonar-sorgente\    il codice, per ricompilarlo o modificarlo.
+
+  Fa da solo quello che gli script qui sotto facevano a mano, e in
+  piu' funziona su QUALSIASI PC: rileva la scheda, misura l'MTU reale
+  della linea e propone solo le correzioni che servono a quella
+  macchina. Gli script restano perche' sono la rete di sicurezza di
+  QUESTO PC, con i valori originali del 12 settembre.
+
+  Per ricompilare l'exe dopo una modifica al codice:
+     cd NetSonar-sorgente
+     dotnet publish src\NetSonar.App\NetSonar.App.csproj -c Release -o ..\
+
+====================================================================
+====================================================================
+  RETE GAMING - NOME-PC
+  Intervento del 12 settembre 2026
+  Cartella: C:PercorsoNetSonar
+            (spostata qui il 16 settembre 2026; gli script si
+             adattano da soli se la sposti di nuovo)
+====================================================================
+
+  IL MANUALE COMPLETO E' QUI:
+  https://claude.ai/artifact/K1FM2KAQ7iJory82XRej8o
+
+  Contiene: il problema trovato, tutte le modifiche, i risultati
+  misurati, cosa fa ogni file, la procedura per reinstallare
+  Windows da zero, e le trappole da ricordare.
+
+--------------------------------------------------------------------
+  SE HAI FRETTA: TRE COMANDI
+--------------------------------------------------------------------
+
+  Apri PowerShell in questa cartella.
+
+  1) CONTROLLA se la rete e' ancora a posto (non modifica nulla,
+     non serve l'amministratore):
+
+     powershell -ExecutionPolicy Bypass -File "1-CONTROLLA-e-correggi-la-rete.ps1" -SoloVerifica
+
+  2) CORREGGI se il controllo ha trovato voci fuori posto
+     (serve l'amministratore):
+
+     powershell -ExecutionPolicy Bypass -File "1-CONTROLLA-e-correggi-la-rete.ps1"
+
+  3) ANNULLA TUTTO e torna com'era prima
+     (amministratore, poi riavvia):
+
+     powershell -ExecutionPolicy Bypass -File "2-ANNULLA-tutto-e-torna-indietro.ps1"
+
+--------------------------------------------------------------------
+  LA REGOLA PIU' IMPORTANTE
+--------------------------------------------------------------------
+
+  Dopo ogni modifica alla rete serve RIAVVIA, non "Arresta il
+  sistema". Su questo PC il Fast Startup e' attivo: lo spegnimento
+  NON reinizializza i driver e le modifiche restano dormienti.
+
+--------------------------------------------------------------------
+  I FILE
+--------------------------------------------------------------------
+
+  1-CONTROLLA-e-correggi-la-rete.ps1
+      Confronta 18 voci e rimette a posto solo quelle sbagliate.
+      Da usare dopo Winhance o dopo un aggiornamento driver.
+      Opzioni: -SoloVerifica   -DisattivaFastStartup
+
+  2-ANNULLA-tutto-e-torna-indietro.ps1
+      Rimette i valori originali letti PRIMA di ogni modifica.
+
+  3-TEST-completo-rete-e-gaming.ps1
+      Diagnosi completa: perdita pacchetti, UDP, DNS, porte dei
+      servizi di gioco, tipo di NAT. In fondo elenca cosa non va.
+
+  4-MISURA-latenza-e-jitter.ps1
+      Latenza, jitter e comportamento con la linea satura.
+
+  5-VERIFICA-NAT-e-UPnP.ps1
+      Chiede al router il suo IP WAN via UPnP e verifica il CGNAT.
+      Da usare se un gioco segnala NAT Strict o Moderato.
+
+  6-FOTOGRAFA-la-configurazione.ps1
+      Salva 89 voci in un file confrontabile. Si usa in coppia:
+      -Etichetta prima   ... poi ...   -Etichetta dopo
+
+  7-SETUP-dopo-reinstallazione-Windows.ps1
+      VERSIONE AUTONOMA per un Windows nuovo o un altro PC.
+      Rileva da solo la scheda, la chiave di registro e MISURA
+      l'MTU reale invece di darlo per scontato.
+      Opzioni: -SoloDiagnosi   -DisattivaFastStartup
+
+  COPIA-DI-SICUREZZA-annulla-tutto.ps1
+      Copia protetta del ripristino con i valori originali.
+      NON CANCELLARE. Nessuno script la sovrascrive.
+
+  archivio\
+      Script gia' applicati, log delle 29 modifiche, fotografie
+      della configurazione, backup di Discord. Uno e' marcato
+      DIFETTOSO-non-usare: conservato solo per cronologia.
+
+--------------------------------------------------------------------
+  SE REINSTALLI WINDOWS
+--------------------------------------------------------------------
+
+  1. Copia QUESTA CARTELLA su una chiavetta prima di formattare.
+  2. Installa Windows e il driver Realtek DAL SITO ASUS/REALTEK
+     (non quello di Windows Update: col generico mancano le
+     proprieta' avanzate della scheda).
+  3. Collega il cavo e verifica che Internet funzioni.
+  4. Lancia:  7-SETUP-dopo-reinstallazione-Windows.ps1 -SoloDiagnosi
+  5. Lancia lo stesso script come AMMINISTRATORE, senza opzioni.
+  6. RIAVVIA (non spegnere).
+  7. Verifica con:  3-TEST-completo-rete-e-gaming.ps1
+  8. Rifai a mano la regola ESET per Discord.exe (azione Ignora).
+     Il percorso cambia a ogni aggiornamento di Discord:
+     %LOCALAPPDATA%\Discord\app-*\Discord.exe
+
+--------------------------------------------------------------------
+  IN DUE RIGHE, COSA C'ERA CHE NON ANDAVA
+--------------------------------------------------------------------
+
+  L'MTU della scheda era 1500 ma il percorso ne accetta 1492
+  (overhead PPPoE della fibra). Il TCP si adattava da solo, l'UDP
+  no: i pacchetti pieni dei giochi e della voce Discord venivano
+  scartati in silenzio. In piu' Windows limitava la rete a circa
+  120 Mbit/s ogni volta che c'era audio attivo, cioe' mentre
+  giocavi.
+
+  Risultato dopo l'intervento: jitter 0,034 ms, zero perdita su
+  200 pacchetti, latenza 9 ms che sale a 13 ms con la linea
+  completamente satura.
+
+
+

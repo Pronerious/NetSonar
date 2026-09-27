@@ -1,0 +1,21 @@
+{
+  "audioSubsystem": "experimental",
+  "offloadAdmControls": true,
+  "BACKGROUND_COLOR": "#2c2d32",
+  "DESKTOP_TTI_REMOVE_V8_CACHE_CLEAR": false,
+  "DESKTOP_TTI_DNSTCP_WARMUP": true,
+  "DESKTOP_TTI_EARLY_UPDATE_CHECK": true,
+  "DESKTOP_TTI_UPDATE_BACKOFF_MAX_MS": 3000,
+  "chromiumSwitches": {},
+  "IS_MAXIMIZED": true,
+  "IS_MINIMIZED": false,
+  "WINDOW_BOUNDS": {
+    "x": -2610,
+    "y": 85,
+    "width": 2560,
+    "height": 1399
+  },
+  "asyncVideoInputDeviceInit": true,
+  "DESKTOP_TTI_SPLASH_USE_WEBP": true,
+  "enableHardwareAcceleration": true
+}
