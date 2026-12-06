@@ -1,7 +1,9 @@
-﻿namespace NetSonar.Core.Rilevatori;
+﻿using System.Net.Sockets;
+
+namespace NetSonar.Core.Rilevatori;
 
 /// <summary>
-/// Confronta l'MTU configurato sulla scheda con quello reale del percorso.
+/// Confronta l'MTU IPv4 configurato sulla scheda con quello reale del percorso.
 /// È la correzione più importante dell'intero programma.
 /// </summary>
 public sealed class RilevatoreMtu : RilevatoreBase
@@ -10,11 +12,14 @@ public sealed class RilevatoreMtu : RilevatoreBase
     public override string Nome => "MTU della scheda";
     public override string Categoria => "Rete";
 
-    public override async Task<Referto> AnalizzaAsync(Contesto ctx, CancellationToken ct = default)
+    public override Task<Referto> AnalizzaAsync(Contesto ctx, CancellationToken ct = default)
     {
-        int configurato = await LeggiMtuConfiguratoAsync(ctx.Scheda, ct);
+        // Il valore IPv4 vero, come lo vedono netsh e Get-NetIPInterface. Fino alla 0.2
+        // si leggeva IPv4InterfaceProperties.Mtu, che su Windows resta a 1500 anche dopo
+        // aver abbassato l'MTU IPv4: la correzione risultava sempre «non applicata».
+        int configurato = ctx.Scheda.LeggiMtu(AddressFamily.InterNetwork);
         if (configurato <= 0)
-            return Errore("Non riesco a leggere l'MTU configurato sulla scheda.");
+            return Task.FromResult(Errore("Non riesco a leggere l'MTU IPv4 configurato sulla scheda."));
 
         var misura = ctx.Mtu;
 
@@ -43,6 +48,13 @@ public sealed class RilevatoreMtu : RilevatoreBase
                 + "e niente cadute improvvise della chat vocale.",
         };
 
+        r.Dettagli.Add($"MTU IPv4 configurato sulla scheda: {configurato} byte.");
+
+        int mtuIpv6 = ctx.Scheda.LeggiMtu(AddressFamily.InterNetworkV6);
+        if (mtuIpv6 > 0 && mtuIpv6 != configurato)
+            r.Dettagli.Add($"L'IPv6 ha un MTU separato ({mtuIpv6} byte). È indipendente da quello IPv4 "
+                         + "e il programma non lo modifica.");
+
         if (misura is null || !misura.Riuscita)
         {
             r.Esito = Esito.NonApplicabile;
@@ -51,7 +63,7 @@ public sealed class RilevatoreMtu : RilevatoreBase
             r.MotivoNonApplicabile = misura?.Nota ?? "misura non effettuata";
             r.Dettagli.Add("Senza una misura attendibile l'MTU non va toccato: "
                          + "impostarlo a caso peggiorerebbe la situazione.");
-            return r;
+            return Task.FromResult(r);
         }
 
         r.ValoreConsigliato = $"{misura.MtuRilevato} byte";
@@ -62,13 +74,29 @@ public sealed class RilevatoreMtu : RilevatoreBase
         if (configurato == misura.MtuRilevato)
         {
             r.Esito = Esito.Ottimale;
-            r.Sintesi = $"L'MTU configurato coincide con quello reale del percorso ({misura.MtuRilevato}).";
+            if (misura.LimitataDallaScheda)
+            {
+                r.Sintesi = $"MTU a {configurato} byte: i pacchetti di questa dimensione arrivano "
+                          + "a destinazione senza essere scartati.";
+                r.Dettagli.Add("Windows non lascia partire pacchetti più grandi dell'MTU impostato, quindi "
+                             + $"la misura si ferma a {configurato}: il percorso ne accetta almeno tanti, "
+                             + "e nessun pacchetto viene perso. Se hai cambiato linea o router e sospetti "
+                             + "che ora ne accetti di più, rimetti il valore originale dalla sezione "
+                             + "Ripristino e rifai l'analisi.");
+            }
+            else
+            {
+                r.Sintesi = $"L'MTU configurato coincide con quello reale del percorso ({misura.MtuRilevato} byte).";
+            }
         }
         else if (configurato > misura.MtuRilevato)
         {
             r.Esito = Esito.Problema;
             r.Sintesi = $"La scheda spedisce fino a {configurato} byte ma il percorso ne accetta "
                       + $"{misura.MtuRilevato}: i pacchetti UDP pieni vengono scartati in silenzio.";
+            if (configurato > 1500)
+                r.Dettagli.Add($"La scheda usa i jumbo frame ({configurato} byte): servono solo verso "
+                             + "dispositivi della rete di casa che li supportano, verso Internet no.");
         }
         else
         {
@@ -78,7 +106,7 @@ public sealed class RilevatoreMtu : RilevatoreBase
             r.Rischio = Rischio.Nullo;
         }
 
-        return r;
+        return Task.FromResult(r);
     }
 
     public override async Task<EsitoOperazione> ApplicaAsync(Contesto ctx, CancellationToken ct = default)
@@ -99,38 +127,34 @@ public sealed class RilevatoreMtu : RilevatoreBase
 
     private async Task<EsitoOperazione> ImpostaMtuAsync(Scheda scheda, int mtu, CancellationToken ct)
     {
-        // netsh vuole il nome dell'interfaccia così come lo vede Windows.
-        var esito = await Sistema.EseguiAsync("netsh",
-            $"interface ipv4 set subinterface \"{scheda.Nome}\" mtu={mtu} store=persistent", 20_000);
+        if (mtu is < 576 or > 9216)
+            return EsitoOperazione.Fallita(Id, $"{mtu} byte non è un MTU sensato: non lo applico.");
+
+        // L'indice dell'interfaccia identifica la scheda senza ambiguità; il nome resta
+        // come seconda strada. store=persistent cambia il valore subito E lo conserva ai riavvii.
+        var esito = scheda.Indice > 0
+            ? await Sistema.EseguiAsync("netsh",
+                $"interface ipv4 set subinterface interface={scheda.Indice} mtu={mtu} store=persistent", 20_000)
+            : null;
+
+        if (esito is null || !esito.Ok)
+            esito = await Sistema.EseguiAsync("netsh",
+                $"interface ipv4 set subinterface interface=\"{scheda.Nome.Replace("\"", "")}\" mtu={mtu} store=persistent", 20_000);
 
         if (!esito.Ok)
             return EsitoOperazione.Fallita(Id, $"netsh ha risposto {esito.Codice}: {esito.Tutto.Trim()}");
 
-        // Verifico davvero, invece di fidarmi del codice di uscita.
-        await Task.Delay(300, ct);
-        int letto = await LeggiMtuConfiguratoAsync(scheda, ct);
+        // Verifico davvero, leggendo lo stesso valore che leggono netsh e Get-NetIPInterface.
+        int letto = -1;
+        for (int i = 0; i < 10; i++)
+        {
+            letto = scheda.LeggiMtu(AddressFamily.InterNetwork);
+            if (letto == mtu) break;
+            await Task.Delay(300, ct);
+        }
 
         return letto == mtu
-            ? EsitoOperazione.Ok(Id, $"MTU impostato a {mtu} e verificato.")
-            : EsitoOperazione.Fallita(Id, $"Ho scritto {mtu} ma la scheda riporta {letto}.");
-    }
-
-    /// <summary>
-    /// Legge l'MTU dalla tabella delle interfacce IP. Uso l'API gestita e non
-    /// l'uscita testuale di netsh, che cambia con la lingua di Windows.
-    /// </summary>
-    private static Task<int> LeggiMtuConfiguratoAsync(Scheda scheda, CancellationToken ct)
-    {
-        try
-        {
-            foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
-            {
-                if (!string.Equals(ni.Id, scheda.Guid, StringComparison.OrdinalIgnoreCase)) continue;
-                var p = ni.GetIPProperties().GetIPv4Properties();
-                return Task.FromResult(p?.Mtu ?? -1);
-            }
-        }
-        catch { }
-        return Task.FromResult(-1);
+            ? EsitoOperazione.Ok(Id, $"MTU impostato a {mtu} byte e verificato.")
+            : EsitoOperazione.Fallita(Id, $"Ho scritto {mtu} ma Windows riporta ancora {letto} per l'IPv4 della scheda.");
     }
 }

@@ -43,6 +43,26 @@ if (principale is null)
 Console.WriteLine();
 Console.WriteLine($"  Scheda scelta: {principale}");
 
+// ---------------- MTU: le due letture a confronto ----------------
+// La 0.2 leggeva IPv4InterfaceProperties.Mtu, che resta a 1500 anche quando l'MTU IPv4
+// è stato abbassato: da qui il «risulta sempre non impostato». Qui si vedono affiancate.
+Titolo("MTU: COSA RIPORTA WINDOWS");
+int mtu4 = principale.LeggiMtu(System.Net.Sockets.AddressFamily.InterNetwork);
+int mtu6 = principale.LeggiMtu(System.Net.Sockets.AddressFamily.InterNetworkV6);
+int mtuDotNet = -1;
+try
+{
+    mtuDotNet = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+        .First(n => n.Id == principale.Guid).GetIPProperties().GetIPv4Properties().Mtu;
+}
+catch { }
+Console.WriteLine($"  Indice interfaccia                     : {principale.Indice}");
+Console.WriteLine($"  MTU IPv4 (come netsh e Get-NetIPInterface): {mtu4}");
+Console.WriteLine($"  MTU IPv6                               : {mtu6}");
+Console.WriteLine($"  .NET IPv4Properties.Mtu (lettura 0.2)  : {mtuDotNet}"
+    + (mtuDotNet != mtu4 ? "   <- diverso: era questo l'errore" : ""));
+Console.WriteLine($"  Struttura MIB_IPINTERFACE_ROW          : {InterfacciaIp.DimensioneStruttura} byte (attesi 168)");
+
 // ---------------- proprieta' esposte dal driver ----------------
 Titolo("PROPRIETA AVANZATE ESPOSTE DAL DRIVER");
 var disponibili = principale.ElencaProprietaDisponibili();
@@ -89,6 +109,7 @@ Console.WriteLine($"  Amministratore : {(ctx.Amministratori ? "si" : "no (l'anal
 
 string mtu = ctx.Mtu?.Riuscita == true
     ? $"{ctx.Mtu.MtuRilevato} - {ctx.Mtu.Interpretazione}"
+      + (ctx.Mtu.LimitataDallaScheda ? " [misura limitata dall'MTU della scheda]" : "")
     : ctx.Mtu?.Nota ?? "non misurato";
 Console.WriteLine($"  MTU misurato   : {mtu}");
 Console.WriteLine();
@@ -110,6 +131,9 @@ foreach (var gruppo in referti.GroupBy(r => r.Categoria))
         Console.WriteLine($"   [{segno}] {r.Nome,-42} {r.ValoreAttuale,-24} -> {r.ValoreConsigliato}");
         if (!string.IsNullOrWhiteSpace(r.Sintesi))
             Console.WriteLine($"             {r.Sintesi}");
+        if (r.Id == "rete.mtu")
+            foreach (var d in r.Dettagli)
+                Console.WriteLine($"               · {d}");
     }
     Console.WriteLine();
 }

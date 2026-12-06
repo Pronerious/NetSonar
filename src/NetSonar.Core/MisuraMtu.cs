@@ -9,6 +9,13 @@ namespace NetSonar.Core;
 /// 1492 con PPPoE, 1400 e rotti dietro certe VPN, valori strani su alcune reti mobili.
 /// Un MTU configurato più alto di quello reale fa sparire in silenzio i pacchetti UDP
 /// pieni: il TCP si salva con l'MSS clamping, i giochi e la voce no.
+///
+/// Un limite da conoscere: Windows non lascia nemmeno partire un pacchetto con
+/// «non frammentare» più grande dell'MTU della scheda, e risponde subito «troppo
+/// grande» senza spedirlo. La misura quindi non può superare il valore configurato:
+/// con la scheda a 1492 si può dimostrare che il percorso accetta 1492, non che
+/// rifiuterebbe 1500. Il risultato lo dice esplicitamente (LimitataDallaScheda),
+/// invece di scambiare il limite della scheda per quello della linea.
 /// </summary>
 public static class MisuraMtu
 {
@@ -30,18 +37,31 @@ public static class MisuraMtu
         public string Nota { get; init; } = "";
         public int TentativiEffettuati { get; init; }
 
+        /// <summary>MTU IPv4 della scheda al momento della misura (0 se non è stato possibile leggerlo).</summary>
+        public int MtuScheda { get; init; }
+
+        /// <summary>
+        /// Vero se la misura si è fermata all'MTU della scheda perché oltre Windows non
+        /// lascia provare. Il percorso accetta ALMENO MtuRilevato: potrebbe accettarne di più.
+        /// </summary>
+        public bool LimitataDallaScheda { get; init; }
+
         /// <summary>Interpretazione del valore trovato, in italiano.</summary>
-        public string Interpretazione => MtuRilevato switch
-        {
-            1500 => "collegamento pulito, nessun incapsulamento aggiuntivo",
-            1492 => "tipico di PPPoE: 8 byte di overhead, comune su fibra e DSL italiane",
-            1480 => "tipico di un tunnel GRE",
-            1460 => "tipico di un tunnel PPPoE dentro un altro incapsulamento",
-            >= 1400 and < 1500 => "incapsulamento aggiuntivo, probabile VPN o tunnel",
-            < 1400 => "valore insolito: percorso con più livelli di incapsulamento",
-            _ => "valore non standard"
-        };
+        public string Interpretazione => LimitataDallaScheda
+            ? $"il percorso accetta almeno {MtuRilevato} byte, cioè tutto quello che la scheda spedisce"
+            : MtuRilevato switch
+            {
+                1500 => "collegamento pulito, nessun incapsulamento aggiuntivo",
+                1492 => "tipico di PPPoE: 8 byte di overhead, comune su fibra e DSL italiane",
+                1480 => "tipico di un tunnel GRE",
+                1460 => "tipico di un tunnel PPPoE dentro un altro incapsulamento",
+                >= 1400 and < 1500 => "incapsulamento aggiuntivo, probabile VPN o tunnel",
+                < 1400 => "valore insolito: percorso con più livelli di incapsulamento",
+                _ => "valore non standard"
+            };
     }
+
+    private enum EsitoSonda { Passa, TroppoGrande, NessunaRisposta }
 
     /// <summary>
     /// Bersagli usati per la misura, in ordine. Se il primo non risponde ai ping
@@ -50,12 +70,24 @@ public static class MisuraMtu
     /// </summary>
     private static readonly string[] Bersagli = { "1.1.1.1", "8.8.8.8", "9.9.9.9", "208.67.222.222" };
 
+    /// <summary>Misura senza conoscere l'MTU della scheda: si prova fino a 1500.</summary>
+    public static Task<Risultato> RilevaAsync(IProgress<string>? avanzamento = null, CancellationToken ct = default)
+        => RilevaAsync(0, avanzamento, ct);
+
     /// <summary>
     /// Trova con ricerca binaria il payload più grande che attraversa il percorso
     /// senza essere frammentato, e da quello ricava l'MTU.
     /// </summary>
-    public static async Task<Risultato> RilevaAsync(IProgress<string>? avanzamento = null, CancellationToken ct = default)
+    /// <param name="mtuScheda">MTU IPv4 configurato sulla scheda; 0 se sconosciuto.</param>
+    public static async Task<Risultato> RilevaAsync(
+        int mtuScheda, IProgress<string>? avanzamento = null, CancellationToken ct = default)
     {
+        // Il pacchetto più grande che ha senso provare. Oltre l'MTU della scheda Windows
+        // lo rifiuterebbe in partenza: provarci darebbe solo un falso «troppo grande».
+        bool tettoDallaScheda = mtuScheda >= 576 && mtuScheda < PayloadMax + IntestazioneIcmp;
+        int tetto = tettoDallaScheda ? mtuScheda - IntestazioneIcmp : PayloadMax;
+        int minimo = Math.Min(PayloadMin, tetto);
+
         foreach (var bersaglio in Bersagli)
         {
             ct.ThrowIfCancellationRequested();
@@ -63,117 +95,140 @@ public static class MisuraMtu
 
             // Il bersaglio deve prima rispondere a un ping normale, altrimenti
             // un "non passa" della ricerca binaria non significherebbe nulla.
-            if (!await RispondeAsync(bersaglio, 64, ct))
+            if (!await RispondeAsync(bersaglio, ct))
             {
                 avanzamento?.Report($"{bersaglio} non risponde, provo il successivo");
                 continue;
             }
 
             int tentativi = 0;
+            void Conta() => tentativi++;
 
-            // Caso rapido: se passa il pacchetto pieno, l'MTU è 1500 e abbiamo finito.
-            tentativi++;
-            if (await PassaAsync(bersaglio, PayloadMax, ct))
+            // 1. Il caso più frequente: passa il pacchetto più grande che si può provare.
+            Conta();
+            if (await SondaAsync(bersaglio, tetto, 2, ct) == EsitoSonda.Passa)
             {
-                return new Risultato
-                {
-                    Riuscita = true,
-                    MtuRilevato = PayloadMax + IntestazioneIcmp,
-                    PayloadMax = PayloadMax,
-                    Bersaglio = bersaglio,
-                    TentativiEffettuati = tentativi,
-                    Nota = "il pacchetto pieno passa senza frammentazione"
-                };
+                return Riuscito(bersaglio, tetto, tentativi, mtuScheda, limitata: tettoDallaScheda,
+                    tettoDallaScheda
+                        ? "passa tutto ciò che la scheda può spedire"
+                        : "il pacchetto pieno passa senza frammentazione");
             }
 
-            // Ricerca binaria fra il minimo ragionevole e il massimo.
-            int basso = PayloadMin, alto = PayloadMax - 1, migliore = 0;
-            while (basso <= alto)
+            // 2. Ricerca binaria fra il minimo ragionevole e il tetto.
+            int migliore = await CercaAsync(bersaglio, minimo, tetto - 1, avanzamento, Conta, ct);
+            if (migliore == 0)
             {
-                ct.ThrowIfCancellationRequested();
-                int medio = (basso + alto) / 2;
-                tentativi++;
-                avanzamento?.Report($"Provo {medio + IntestazioneIcmp} byte…");
-
-                if (await PassaAsync(bersaglio, medio, ct))
-                {
-                    migliore = medio;
-                    basso = medio + 1;
-                }
-                else
-                {
-                    alto = medio - 1;
-                }
+                avanzamento?.Report($"Nessun pacchetto sopra {minimo + IntestazioneIcmp} byte passa verso {bersaglio}");
+                continue;
             }
 
-            if (migliore > 0)
+            // 3. Conferma. Basta una risposta persa durante la ricerca per sottostimare
+            //    il limite: il programma proporrebbe di abbassare l'MTU senza motivo e,
+            //    alla misura successiva, di abbassarlo ancora. Il valore subito sopra deve
+            //    fallire anche a un controllo più paziente; se invece passa, si riparte da lì.
+            for (int giro = 0; giro < 3 && migliore < tetto; giro++)
             {
-                return new Risultato
-                {
-                    Riuscita = true,
-                    MtuRilevato = migliore + IntestazioneIcmp,
-                    PayloadMax = migliore,
-                    Bersaglio = bersaglio,
-                    TentativiEffettuati = tentativi,
-                    Nota = $"trovato con {tentativi} sonde"
-                };
+                Conta();
+                if (await SondaAsync(bersaglio, migliore + 1, 3, ct) != EsitoSonda.Passa) break;
+                migliore = Math.Max(migliore + 1,
+                    await CercaAsync(bersaglio, migliore + 1, tetto, avanzamento, Conta, ct));
             }
 
-            avanzamento?.Report($"Nessun pacchetto sopra {PayloadMin} passa verso {bersaglio}");
+            return Riuscito(bersaglio, migliore, tentativi, mtuScheda,
+                limitata: tettoDallaScheda && migliore >= tetto,
+                $"trovato con {tentativi} sonde");
         }
 
         return new Risultato
         {
             Riuscita = false,
+            MtuScheda = mtuScheda,
             Nota = "Nessun bersaglio ha risposto ai ping con frammentazione vietata. "
                  + "L'operatore o un firewall stanno filtrando l'ICMP: l'MTU non è misurabile "
                  + "e va lasciato com'è."
         };
     }
 
+    private static Risultato Riuscito(string bersaglio, int payload, int tentativi, int mtuScheda, bool limitata, string nota) => new()
+    {
+        Riuscita = true,
+        MtuRilevato = payload + IntestazioneIcmp,
+        PayloadMax = payload,
+        Bersaglio = bersaglio,
+        TentativiEffettuati = tentativi,
+        MtuScheda = mtuScheda,
+        LimitataDallaScheda = limitata,
+        Nota = nota,
+    };
+
+    /// <summary>Il payload più grande che passa fra basso e alto compresi; 0 se non ne passa nessuno.</summary>
+    private static async Task<int> CercaAsync(
+        string bersaglio, int basso, int alto, IProgress<string>? avanzamento, Action conta, CancellationToken ct)
+    {
+        int migliore = 0;
+        while (basso <= alto)
+        {
+            ct.ThrowIfCancellationRequested();
+            int medio = (basso + alto) / 2;
+            conta();
+            avanzamento?.Report($"Provo {medio + IntestazioneIcmp} byte…");
+
+            if (await SondaAsync(bersaglio, medio, 2, ct) == EsitoSonda.Passa)
+            {
+                migliore = medio;
+                basso = medio + 1;
+            }
+            else
+            {
+                alto = medio - 1;
+            }
+        }
+        return migliore;
+    }
+
     /// <summary>Un ping normale, solo per sapere se il bersaglio è vivo.</summary>
-    private static async Task<bool> RispondeAsync(string bersaglio, int payload, CancellationToken ct)
+    private static async Task<bool> RispondeAsync(string bersaglio, CancellationToken ct)
     {
         for (int i = 0; i < 2; i++)
         {
+            ct.ThrowIfCancellationRequested();
             try
             {
                 using var ping = new Ping();
-                var r = await ping.SendPingAsync(bersaglio, 2000, new byte[payload]);
+                var r = await ping.SendPingAsync(bersaglio, 2000, new byte[32]);
                 if (r.Status == IPStatus.Success) return true;
             }
             catch { }
-            ct.ThrowIfCancellationRequested();
         }
         return false;
     }
 
     /// <summary>
-    /// Vero se un pacchetto di questa dimensione attraversa il percorso senza
-    /// essere frammentato. Ritenta una volta: una singola perdita non deve
-    /// far credere che il pacchetto sia troppo grande.
+    /// Manda un pacchetto con frammentazione vietata. Una risposta esplicita «troppo grande»
+    /// (dalla scheda stessa o da un router lungo la strada) è definitiva; il silenzio
+    /// invece può essere una perdita casuale, e si ritenta.
     /// </summary>
-    private static async Task<bool> PassaAsync(string bersaglio, int payload, CancellationToken ct)
+    private static async Task<EsitoSonda> SondaAsync(string bersaglio, int payload, int tentativi, CancellationToken ct)
     {
         var opzioni = new PingOptions(64, dontFragment: true);
         var dati = new byte[payload];
 
-        for (int tentativo = 0; tentativo < 2; tentativo++)
+        for (int i = 0; i < tentativi; i++)
         {
             ct.ThrowIfCancellationRequested();
             try
             {
                 using var ping = new Ping();
-                var r = await ping.SendPingAsync(bersaglio, 2500, dati, opzioni);
+                var r = await ping.SendPingAsync(bersaglio, 2000, dati, opzioni);
 
-                if (r.Status == IPStatus.Success) return true;
-
-                // Questi due dicono esplicitamente "troppo grande": nessun motivo di ritentare.
-                if (r.Status is IPStatus.PacketTooBig or IPStatus.BadRoute) return false;
+                if (r.Status == IPStatus.Success) return EsitoSonda.Passa;
+                if (r.Status is IPStatus.PacketTooBig or IPStatus.BadRoute) return EsitoSonda.TroppoGrande;
             }
             catch { }
+
+            if (i < tentativi - 1) await Task.Delay(120, ct);
         }
 
-        return false;
+        return EsitoSonda.NessunaRisposta;
     }
 }

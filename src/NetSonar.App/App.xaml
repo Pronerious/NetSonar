@@ -142,6 +142,155 @@
         <Setter Property="BorderThickness" Value="1"/>
       </Style>
 
+      <!-- versioni compatte, per i pulsanti dentro le schede -->
+      <Style x:Key="btPrimarioPiccolo" TargetType="Button" BasedOn="{StaticResource btPrimario}">
+        <Setter Property="Padding" Value="15,8"/>
+        <Setter Property="FontSize" Value="12.5"/>
+      </Style>
+
+      <Style x:Key="btSecondarioPiccolo" TargetType="Button" BasedOn="{StaticResource btSecondario}">
+        <Setter Property="Padding" Value="15,8"/>
+        <Setter Property="FontSize" Value="12.5"/>
+      </Style>
+
+      <!-- ============================================================
+           SCELTE A PASTIGLIA — al posto di menu a tendina e pallini
+           ============================================================ -->
+      <Style x:Key="chip" TargetType="RadioButton">
+        <Setter Property="FontFamily" Value="{StaticResource fTesto}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource bTestoTenue}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="0,0,8,8"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="RadioButton">
+              <Border x:Name="b" Background="{StaticResource bSuperficieAlta}"
+                      BorderBrush="{StaticResource bLinea}" BorderThickness="1"
+                      CornerRadius="6" Padding="13,7">
+                <StackPanel Orientation="Horizontal">
+                  <Ellipse x:Name="punto" Width="7" Height="7" Fill="{StaticResource bAccento}"
+                           Margin="0,0,8,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                  <ContentPresenter VerticalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource bLineaForte}"/>
+                  <Setter Property="Foreground" Value="{StaticResource bTesto}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource bAccento}"/>
+                  <Setter TargetName="b" Property="Background" Value="#10302A"/>
+                  <Setter TargetName="punto" Property="Visibility" Value="Visible"/>
+                  <Setter Property="Foreground" Value="{StaticResource bTesto}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource bAccento}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="b" Property="Opacity" Value="0.4"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- ============================================================
+           CAMPI DI TESTO
+           ============================================================ -->
+      <Style x:Key="campo" TargetType="TextBox">
+        <Setter Property="FontFamily" Value="{StaticResource fMono}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource bTesto}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource bAccento}"/>
+        <Setter Property="SelectionBrush" Value="{StaticResource bAccentoScuro}"/>
+        <Setter Property="Background" Value="{StaticResource bSuperficieAlta}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource bLinea}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="9,7"/>
+        <Setter Property="Margin" Value="0,5,0,0"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="TextBox">
+              <Border x:Name="b" Background="{TemplateBinding Background}"
+                      BorderBrush="{TemplateBinding BorderBrush}"
+                      BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                              VerticalAlignment="Center" Focusable="False"
+                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource bLineaForte}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource bAccento}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="b" Property="Opacity" Value="0.45"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- ============================================================
+           SEZIONI ESPANDIBILI — quella di serie disegna una freccia
+           grigio scuro, invisibile sul fondo notte
+           ============================================================ -->
+      <Style TargetType="Expander">
+        <Setter Property="Foreground" Value="{StaticResource bTestoTenue}"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Expander">
+              <StackPanel>
+                <ToggleButton IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                              Content="{TemplateBinding Header}" HorizontalAlignment="Left" Cursor="Hand">
+                  <ToggleButton.Template>
+                    <ControlTemplate TargetType="ToggleButton">
+                      <Border Background="Transparent" Padding="0,3">
+                        <StackPanel Orientation="Horizontal">
+                          <Path x:Name="freccia" Data="M 0,0 L 4,4 L 0,8" Width="5" Height="9"
+                                Stroke="{StaticResource bTestoTenue}" StrokeThickness="1.5"
+                                StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                VerticalAlignment="Center" Margin="1,0,9,0" RenderTransformOrigin="0.5,0.5">
+                            <Path.RenderTransform>
+                              <RotateTransform Angle="0"/>
+                            </Path.RenderTransform>
+                          </Path>
+                          <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                          <Setter TargetName="freccia" Property="RenderTransform">
+                            <Setter.Value>
+                              <RotateTransform Angle="90"/>
+                            </Setter.Value>
+                          </Setter>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="freccia" Property="Stroke" Value="{StaticResource bAccento}"/>
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </ToggleButton.Template>
+                </ToggleButton>
+                <ContentPresenter x:Name="contenuto" Visibility="Collapsed"/>
+              </StackPanel>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsExpanded" Value="True">
+                  <Setter TargetName="contenuto" Property="Visibility" Value="Visible"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
       <!-- ============================================================
            VOCI DI NAVIGAZIONE
            ============================================================ -->

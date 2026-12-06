@@ -1,0 +1,25 @@
+<Project>
+
+  <!--
+    Identità e versione di TUTTI i progetti in un posto solo.
+
+    Per una nuova versione si cambia soltanto <Version> qui sotto: eseguibile,
+    finestra del programma, installer, disinstallatore e voce in «App installate»
+    la leggono da qui. Prima la versione era scritta a mano in quattro posti
+    diversi, ed era facile dimenticarne uno.
+  -->
+  <PropertyGroup>
+    <Version>0.3.0</Version>
+    <Product>NetSonar</Product>
+    <Authors>Pr0n3</Authors>
+    <Company>Pr0n3</Company>
+    <Copyright>© Pr0n3</Copyright>
+    <NeutralLanguage>it-IT</NeutralLanguage>
+    <LangVersion>latest</LangVersion>
+
+    <!-- Niente "+hash del commit" in coda alla versione: in «App installate»
+         e in Proprietà → Dettagli deve leggersi 0.3.0 e basta. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+</Project>

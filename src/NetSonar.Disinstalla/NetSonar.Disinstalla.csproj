@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Disinstalla</AssemblyName>
+    <RootNamespace>NetSonar.Disinstalla</RootNamespace>
+    <AssemblyTitle>NetSonar — Disinstallazione</AssemblyTitle>
+    <ApplicationManifest>..\NetSonar.Setup\app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\NetSonar.App\NetSonar.ico</ApplicationIcon>
+    <Prefer32Bit>false</Prefer32Bit>
+    <Nullable>disable</Nullable>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\NetSonar.Setup.Comune\*.cs" Link="Comune\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

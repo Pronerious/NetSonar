@@ -254,7 +254,7 @@ public static class AnalisiQualita
         string url, Action<long> contatore, CancellationToken ct)
     {
         using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("NetSonar/0.1");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"NetSonar/{Identita.Versione}");
 
         var buffer = new byte[64 * 1024];
 

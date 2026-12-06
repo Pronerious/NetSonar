@@ -1,4 +1,6 @@
-﻿namespace NetSonar.Core;
+﻿using System.Net.Sockets;
+
+namespace NetSonar.Core;
 
 /// <summary>
 /// Tutto cio' che il programma ha scoperto della macchina, condiviso fra i rilevatori
@@ -24,10 +26,15 @@ public sealed class Contesto
     /// Prepara il contesto analizzando la macchina. Non modifica nulla e non
     /// richiede privilegi: l'analisi deve poter girare da utente normale.
     /// </summary>
+    /// <param name="misuraMtu">
+    /// Falso per il ripristino: si rimettono valori già noti e non serve aspettare
+    /// mezzo minuto di sonde.
+    /// </param>
     public static async Task<Contesto?> CreaAsync(
         Scheda? schedaScelta = null,
         IProgress<string>? avanzamento = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        bool misuraMtu = true)
     {
         avanzamento?.Report("Cerco le schede di rete…");
         var schede = Scheda.Elenca();
@@ -47,7 +54,13 @@ public sealed class Contesto
             TutteLeSchede = schede,
         };
 
-        ctx.Mtu = await MisuraMtu.RilevaAsync(avanzamento, ct);
+        if (misuraMtu)
+        {
+            // La misura deve sapere fin dove può spingersi: oltre l'MTU della scheda
+            // Windows rifiuta i pacchetti prima ancora di spedirli.
+            int mtuScheda = scheda.LeggiMtu(AddressFamily.InterNetwork);
+            ctx.Mtu = await MisuraMtu.RilevaAsync(Math.Max(0, mtuScheda), avanzamento, ct);
+        }
 
         return ctx;
     }

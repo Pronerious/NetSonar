@@ -74,10 +74,18 @@ public static class InfoConnessione
             "La velocità massima con cui il PC può inviare verso il router."));
         g2.Voci.Add(new Voce("Stato", TraduciStato(scheda.Stato),
             "Se il cavo è collegato e il collegamento è attivo."));
-        g2.Voci.Add(new Voce("MTU", v4?.Mtu > 0 ? $"{v4.Mtu} byte" : "—",
+        // Letti come li leggono netsh e Get-NetIPInterface, una famiglia per volta:
+        // v4.Mtu di .NET resta a 1500 anche quando l'MTU IPv4 è stato abbassato.
+        int mtu4 = scheda.LeggiMtu(AddressFamily.InterNetwork);
+        int mtu6 = scheda.LeggiMtu(AddressFamily.InterNetworkV6);
+        g2.Voci.Add(new Voce("MTU (IPv4)", mtu4 > 0 ? $"{mtu4} byte" : "—",
             "La dimensione massima di un pacchetto. Se è più grande di quella che la linea "
             + "accetta davvero, i pacchetti grossi vengono persi in silenzio: è la causa "
             + "classica dei crash intermittenti nei giochi."));
+        if (mtu6 > 0)
+            g2.Voci.Add(new Voce("MTU (IPv6)", $"{mtu6} byte",
+                "Lo stesso limite per il traffico IPv6, che Windows tiene separato da quello IPv4. "
+                + "NetSonar misura e corregge l'IPv4, che è quello usato da giochi e chat vocale."));
         gruppi.Add(g2);
 
         // ---------------- Indirizzo IP ----------------
@@ -105,8 +113,9 @@ public static class InfoConnessione
         {
             g3.Voci.Add(new Voce("Server DHCP", Primo(props?.DhcpServerAddresses),
                 "Chi ha assegnato l'indirizzo. Di norma è il router stesso."));
-            g3.Voci.Add(new Voce("Scadenza assegnazione", DataLease(v4, props),
-                "Fino a quando l'indirizzo resta riservato a questo PC."));
+            g3.Voci.Add(new Voce("Scadenza assegnazione", DataLease(scheda.Guid),
+                "Fino a quando l'indirizzo resta riservato a questo PC. Prima della scadenza "
+                + "Windows lo rinnova da solo: non serve fare niente."));
         }
         gruppi.Add(g3);
 
@@ -269,9 +278,24 @@ public static class InfoConnessione
         return "—";
     }
 
-    private static string DataLease(IPv4InterfaceProperties? v4, IPInterfaceProperties? p)
+    /// <summary>
+    /// .NET non espone la scadenza del lease: la si legge dal registro, dove il client
+    /// DHCP di Windows la scrive in secondi dal 1° gennaio 1970 (UTC).
+    /// </summary>
+    private static string DataLease(string guid)
     {
-        // .NET non espone la scadenza del lease: la si legge dal registro DHCP.
+        try
+        {
+            using var k = Registry.LocalMachine.OpenSubKey(
+                $@"SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\{guid}");
+            if (k?.GetValue("LeaseTerminatesTime") is int grezzo && grezzo != 0)
+            {
+                var scadenza = DateTimeOffset.FromUnixTimeSeconds(unchecked((uint)grezzo)).ToLocalTime();
+                return scadenza.ToString("dddd d MMMM yyyy, 'ore' HH:mm",
+                    System.Globalization.CultureInfo.GetCultureInfo("it-IT"));
+            }
+        }
+        catch { }
         return "—";
     }
 

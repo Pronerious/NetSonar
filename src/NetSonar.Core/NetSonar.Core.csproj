@@ -4,22 +4,14 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <LangVersion>latest</LangVersion>
     <DebugType>none</DebugType>
-    <NeutralLanguage>it-IT</NeutralLanguage>
   </PropertyGroup>
 
-  <!-- Identita' scritta dentro l'eseguibile: si legge da Proprieta' -> Dettagli -->
+  <!-- Identita' scritta dentro l'eseguibile: si legge da Proprieta' -> Dettagli.
+       Versione, autore e prodotto vengono da src\Directory.Build.props. -->
   <PropertyGroup>
-    <Product>NetSonar</Product>
     <AssemblyTitle>NetSonar Core</AssemblyTitle>
-    <Authors>Pr0n3</Authors>
-    <Company>Pr0n3</Company>
-    <Copyright>© Pr0n3</Copyright>
     <Description>Assistente di connessione: analizza la rete, spiega cosa trova e corregge solo il necessario.</Description>
-    <Version>0.2.0</Version>
-    <FileVersion>0.2.0.0</FileVersion>
-    <AssemblyVersion>0.2.0.0</AssemblyVersion>
   </PropertyGroup>
 
   <ItemGroup>

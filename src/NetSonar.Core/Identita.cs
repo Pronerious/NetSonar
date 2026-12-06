@@ -12,7 +12,18 @@ public static class Identita
 
     public const string Autore = "Pr0n3";
 
-    public const string Versione = "0.2";
+    /// <summary>
+    /// Letta dall'assembly, che la prende da src\Directory.Build.props: è l'unico posto
+    /// in cui si cambia. Due cifre (0.3) oppure tre se la terza non è zero (0.3.1).
+    /// </summary>
+    public static string Versione { get; } = LeggiVersione();
+
+    private static string LeggiVersione()
+    {
+        var v = typeof(Identita).Assembly.GetName().Version;
+        if (v is null) return "?";
+        return v.Build > 0 ? $"{v.Major}.{v.Minor}.{v.Build}" : $"{v.Major}.{v.Minor}";
+    }
 
     /// <summary>
     /// Perché si chiama così: il sonar emette impulsi di dimensione crescente e

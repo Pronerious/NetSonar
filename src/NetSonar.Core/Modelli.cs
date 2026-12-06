@@ -98,9 +98,22 @@ public sealed class VoceRipristino
 /// <summary>Il punto di ripristino completo di una sessione di modifiche.</summary>
 public sealed class PuntoRipristino
 {
-    public string Versione { get; init; } = "1";
+    /// <summary>
+    /// "1" = salvato dalla 0.2, che per l'MTU registrava sempre 1500 anche quando la
+    /// scheda era già a un altro valore. "2" = dalla 0.3 in poi, valori affidabili.
+    /// I file vecchi riportano la propria versione scritta dentro: il predefinito vale solo per i nuovi.
+    /// </summary>
+    public string Versione { get; init; } = "2";
     public DateTime Creato { get; init; } = DateTime.Now;
     public string NomePc { get; init; } = Environment.MachineName;
     public string SchedaRete { get; set; } = "";
+
+    /// <summary>GUID della scheda: la ritrova anche se nel frattempo è stata rinominata.</summary>
+    public string SchedaGuid { get; set; } = "";
+
     public List<VoceRipristino> Voci { get; init; } = new();
+
+    /// <summary>Vero per i punti salvati dalla 0.2, il cui valore MTU non è attendibile.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool DaVersioneVecchia => Versione == "1";
 }

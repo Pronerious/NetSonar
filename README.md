@@ -158,3 +158,28 @@ verificabile, e non sono qui dentro.
 MIT — vedi [LICENSE](LICENSE).
 
 Di **Pr0n3**.
+
+## Installazione (0.3)
+
+Scarica ed esegui `NetSonar-Setup-0.3.0.exe`: installa in `C:\Program Files\NetSonar`, crea i collegamenti
+nel menu Start (e, se vuoi, sul desktop) e registra il programma in **Impostazioni → App**, da dove si disinstalla.
+Installazione automatica: `NetSonar-Setup-0.3.0.exe /S [/D=cartella] [/NODESKTOP]`.
+La disinstallazione non rimette le impostazioni di rete: per quelle usa prima la pagina **Ripristino**.
+
+Per ricreare l'installatore dai sorgenti (serve .NET SDK 8):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\crea-installer.ps1
+```
+
+Il risultato finisce in `artefatti\` (installatore + versione portatile).
+
+### Novità della 0.3
+- **MTU corretto**: la 0.2 leggeva un valore di .NET che resta a 1500 anche quando l'MTU IPv4 è stato
+  abbassato, quindi l'MTU risultava sempre «non impostato». Ora si legge l'MTU IPv4 vero (lo stesso di
+  `netsh interface ipv4 show subinterfaces`), l'impostazione usa l'indice dell'interfaccia e viene verificata.
+  Se l'MTU della scheda è già più basso, la misura lo segnala invece di proporre un valore sbagliato.
+- Pagina **Ripristino**: elenca tutti i punti salvati e rimette le voci scelte, senza rifare l'analisi.
+- Pagina **Connessione**: cambio di IP (automatico/fisso) e DNS (profili o personalizzati) con verifica
+  che Internet risponda e ritorno automatico alla configurazione precedente se non risponde.
+- Dettagli di ogni controllo nell'analisi, rianalisi automatica dopo le correzioni, icona, installatore.

@@ -6,23 +6,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <LangVersion>latest</LangVersion>
-    <NeutralLanguage>it-IT</NeutralLanguage>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <!-- Identita' leggibile in Proprieta' -> Dettagli dell'eseguibile -->
   <PropertyGroup>
     <AssemblyName>NetSonar</AssemblyName>
-    <Product>NetSonar</Product>
     <AssemblyTitle>NetSonar — Assistente di connessione</AssemblyTitle>
-    <Authors>Pr0n3</Authors>
-    <Company>Pr0n3</Company>
-    <Copyright>© Pr0n3</Copyright>
     <Description>Analizza la connessione, spiega cosa trova e corregge solo il necessario.</Description>
-    <Version>0.2.0</Version>
-    <FileVersion>0.2.0.0</FileVersion>
-    <AssemblyVersion>0.2.0.0</AssemblyVersion>
+    <ApplicationIcon>NetSonar.ico</ApplicationIcon>
   </PropertyGroup>
 
   <!-- Un solo file, nessun runtime da installare: si copia e si apre -->
@@ -35,6 +27,10 @@
     <SatelliteResourceLanguages>it;en</SatelliteResourceLanguages>
     <DebugType>none</DebugType>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="NetSonar.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\NetSonar.Core\NetSonar.Core.csproj" />

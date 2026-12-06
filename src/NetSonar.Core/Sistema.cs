@@ -28,6 +28,25 @@ public static class Sistema
         public string Tutto => StdOut + (string.IsNullOrEmpty(StdErr) ? "" : "\n" + StdErr);
     }
 
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern uint GetOEMCP();
+
+    /// <summary>
+    /// La codifica con cui scrivono netsh, ipconfig e PowerShell quando l'uscita è
+    /// rediretta: la code page OEM del sistema (850 su Windows italiano), non UTF-8.
+    /// Leggendola come UTF-8 i messaggi d'errore arrivavano con le lettere accentate
+    /// rovinate («DF � attivo»).
+    /// </summary>
+    private static readonly Lazy<Encoding> CodificaConsole = new(() =>
+    {
+        try
+        {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+            return Encoding.GetEncoding((int)GetOEMCP());
+        }
+        catch { return Encoding.UTF8; }
+    });
+
     /// <summary>
     /// Esegue un programma esterno e ne cattura l'uscita.
     /// Usato per netsh, powercfg e ping: cose che non hanno una API gestita decente.
@@ -42,8 +61,8 @@ public static class Sistema
             RedirectStandardError = true,
             UseShellExecute = false,
             CreateNoWindow = true,
-            StandardOutputEncoding = Encoding.UTF8,
-            StandardErrorEncoding = Encoding.UTF8,
+            StandardOutputEncoding = CodificaConsole.Value,
+            StandardErrorEncoding = CodificaConsole.Value,
         };
 
         try

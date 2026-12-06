@@ -42,3 +42,6 @@ Thumbs.db
 desktop.ini
 .DS_Store
 *.swp
+
+# Installatore e pacchetti generati da crea-installer.ps1
+artefatti/

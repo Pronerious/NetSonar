@@ -23,6 +23,13 @@ public sealed class Scheda
     public bool HaGateway { get; init; }
 
     /// <summary>
+    /// Indice dell'interfaccia IPv4 (es. 3). netsh lo accetta al posto del nome, ed è
+    /// più affidabile: il nome cambia con la lingua di Windows e l'utente può rinominarlo.
+    /// 0 se sconosciuto.
+    /// </summary>
+    public int Indice { get; init; }
+
+    /// <summary>
     /// Percorso della chiave di registro della scheda, es.
     /// HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e972-...}\0007
     /// Null se non trovata: in quel caso i rilevatori che ne dipendono si disattivano.
@@ -79,6 +86,7 @@ public sealed class Scheda
             if (SembraVirtuale(desc)) continue;
 
             bool ipv4 = false, gateway = false;
+            int indice = 0;
             try
             {
                 var p = ni.GetIPProperties();
@@ -87,8 +95,10 @@ public sealed class Scheda
                 foreach (var g in p.GatewayAddresses)
                     if (g.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
                         && !g.Address.Equals(System.Net.IPAddress.Any)) gateway = true;
+                try { indice = p.GetIPv4Properties()?.Index ?? 0; } catch { }
             }
             catch { }
+            if (indice <= 0) indice = InterfacciaIp.Indice(ni.Id);
 
             var chiave = TrovaChiaveClasse(ni.Id);
 
@@ -102,6 +112,7 @@ public sealed class Scheda
                 VelocitaBps = SpeedSicura(ni),
                 HaIndirizzoIPv4 = ipv4,
                 HaGateway = gateway,
+                Indice = indice,
                 ChiaveClasse = chiave,
                 DriverGenerico = chiave is not null && UsaDriverGenerico(chiave),
             });
@@ -241,12 +252,28 @@ public sealed class Scheda
         return risultato;
     }
 
+    // ------------------------------------------------------------------
+    // MTU
+    // ------------------------------------------------------------------
+
+    /// <summary>
+    /// MTU configurato per la famiglia indicata, letto come lo leggono netsh e
+    /// Get-NetIPInterface. -1 se non leggibile. Vedi <see cref="InterfacciaIp"/>
+    /// per il perché non si usa IPv4InterfaceProperties.Mtu.
+    /// </summary>
+    public int LeggiMtu(System.Net.Sockets.AddressFamily famiglia = System.Net.Sockets.AddressFamily.InterNetwork)
+        => InterfacciaIp.LeggiMtu(Guid, Indice, famiglia);
+
     /// <summary>Riavvia la scheda per rendere effettive le proprietà avanzate.</summary>
     public async Task<bool> RiavviaAsync()
     {
+        // Per indice quando lo si conosce: non dipende dal nome, che può contenere apostrofi.
+        string comando = Indice > 0
+            ? $"Get-NetAdapter -InterfaceIndex {Indice} | Restart-NetAdapter -Confirm:$false"
+            : $"Restart-NetAdapter -Name '{Nome.Replace("'", "''")}' -Confirm:$false";
+
         var r = await Sistema.EseguiAsync("powershell.exe",
-            $"-NoProfile -NonInteractive -Command \"Restart-NetAdapter -Name '{Nome.Replace("'", "''")}' -Confirm:$false\"",
-            60_000);
+            $"-NoProfile -NonInteractive -Command \"{comando}\"", 60_000);
         return r.Ok;
     }
 }
