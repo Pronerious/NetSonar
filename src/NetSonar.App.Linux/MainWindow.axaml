@@ -1,0 +1,377 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:a="using:NetSonar.App"
+        xmlns:c="using:NetSonar.Core"
+        x:Class="NetSonar.App.MainWindow"
+        Title="NetSonar" Icon="/Risorse/netsonar.png"
+        Width="1180" Height="800" MinWidth="980" MinHeight="620"
+        WindowStartupLocation="CenterScreen">
+
+  <Grid ColumnDefinitions="228,*">
+
+    <!-- ══════════════════ BARRA LATERALE ══════════════════ -->
+    <Border Background="{StaticResource bSuperficie}" BorderBrush="{StaticResource bLinea}" BorderThickness="0,0,1,0">
+      <DockPanel Margin="14,20,14,16">
+        <StackPanel DockPanel.Dock="Top" Margin="8,0,0,26">
+          <StackPanel Orientation="Horizontal">
+            <Panel Width="26" Height="26">
+              <Ellipse Width="24" Height="24" Stroke="{StaticResource bAccentoScuro}" StrokeThickness="1.2"/>
+              <Ellipse Width="15" Height="15" Stroke="{StaticResource bAccento}" StrokeThickness="1.4" Opacity="0.8"/>
+              <Ellipse Width="6" Height="6" Fill="{StaticResource bAccento}"/>
+            </Panel>
+            <TextBlock Text="NetSonar" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+          </StackPanel>
+          <TextBlock Classes="etichetta" Text="Analizza · Spiega · Configura" FontSize="10.5" TextWrapping="NoWrap" Margin="2,7,0,0"/>
+        </StackPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="8,0,0,0">
+          <Border Height="1" Background="{StaticResource bLinea}" Margin="0,0,0,12"/>
+          <TextBlock x:Name="txtScheda" Classes="etichetta" Text="—" Margin="0,0,0,8"/>
+          <TextBlock x:Name="txtVersione" Classes="etichetta"/>
+        </StackPanel>
+
+        <StackPanel x:Name="pnlNav">
+          <RadioButton x:Name="navAnalisi"      Classes="nav" GroupName="nav" Content="Analisi"/>
+          <RadioButton x:Name="navConnessione"  Classes="nav" GroupName="nav" Content="Connessione"/>
+          <RadioButton x:Name="navCorrezioni"   Classes="nav" GroupName="nav" Content="Correzioni"/>
+          <RadioButton x:Name="navRipristino"   Classes="nav" GroupName="nav" Content="Ripristino"/>
+          <RadioButton x:Name="navQualita"      Classes="nav" GroupName="nav" Content="Qualità"/>
+          <RadioButton x:Name="navInterferenze" Classes="nav" GroupName="nav" Content="Interferenze"/>
+          <RadioButton x:Name="navGuida"        Classes="nav" GroupName="nav" Content="Guida"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- ══════════════════ CONTENUTO ══════════════════ -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+
+      <Border Padding="34,26,34,20" BorderBrush="{StaticResource bLinea}" BorderThickness="0,0,0,1">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel>
+            <TextBlock x:Name="txtTitolo" Classes="titolo"/>
+            <TextBlock x:Name="txtSottotitolo" Classes="sotto" Margin="0,5,0,0"/>
+          </StackPanel>
+          <Border x:Name="badgeVpn" Grid.Column="1" VerticalAlignment="Top" Background="{StaticResource bSuperficieAlta}"
+                  CornerRadius="5" Padding="10,5" BorderBrush="{StaticResource bAmbra}" BorderThickness="1" IsVisible="False">
+            <TextBlock x:Name="txtVpn" Classes="etichetta" Foreground="{StaticResource bAmbra}"/>
+          </Border>
+        </Grid>
+      </Border>
+
+      <Panel Grid.Row="1">
+
+        <!-- ─────────── ANALISI ─────────── -->
+        <Panel x:Name="vistaAnalisi">
+          <StackPanel x:Name="pnlAvvio" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
+            <Panel Height="160" Margin="0,0,0,26">
+              <Ellipse Width="150" Height="150" Stroke="{StaticResource bLinea}" StrokeThickness="1"/>
+              <Ellipse Width="86" Height="86" Stroke="{StaticResource bLineaForte}" StrokeThickness="1"/>
+              <Ellipse Width="50" Height="50" Stroke="{StaticResource bAccentoScuro}" StrokeThickness="1.5"/>
+              <Ellipse Width="14" Height="14" Fill="{StaticResource bAccento}"/>
+            </Panel>
+            <TextBlock Text="Vediamo com'è messa la tua connessione" FontSize="21" FontWeight="SemiBold" TextAlignment="Center"/>
+            <TextBlock Classes="sotto" TextAlignment="Center" Margin="0,10,0,0"
+                       Text="L'analisi legge soltanto: non cambia niente sul computer e non chiede password. Dura pochi secondi."/>
+            <Button x:Name="btnAnalizza" Classes="primario" Content="Analizza la connessione" HorizontalAlignment="Center" Margin="0,26,0,0"/>
+          </StackPanel>
+
+          <StackPanel x:Name="pnlAvanzamento" IsVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
+            <!-- le onde si aggiungono da codice solo durante l'analisi: ferme non devono consumare niente -->
+            <Panel x:Name="pnlOnde" Height="160" Margin="0,0,0,26">
+              <Ellipse Width="50" Height="50" Stroke="{StaticResource bAccentoScuro}" StrokeThickness="1.5"/>
+              <Ellipse Width="14" Height="14" Fill="{StaticResource bAccento}"/>
+            </Panel>
+            <TextBlock x:Name="txtAvanzamento" TextAlignment="Center" Text="Analisi in corso…"/>
+          </StackPanel>
+
+          <ScrollViewer x:Name="pnlEsito" Classes="pagina" IsVisible="False">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="860"/></Grid.ColumnDefinitions>
+            <StackPanel Classes="contenuto">
+              <Border Classes="scheda" Margin="0,0,0,18">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Border Width="74" Height="74" CornerRadius="37" Background="{StaticResource bSuperficieAlta}" VerticalAlignment="Top">
+                    <TextBlock x:Name="txtPunteggio" FontSize="27" FontWeight="SemiBold" Foreground="{StaticResource bAccento}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="20,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="txtEsitoTitolo" FontSize="19" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="txtEsitoRiga" Classes="sotto" Margin="0,6,0,0"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <ItemsControl x:Name="listaReferti">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="a:VoceReferto">
+                    <Border Classes="scheda" Padding="16,13" Margin="0,0,0,9">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Ellipse Width="9" Height="9" Fill="{Binding Colore}" VerticalAlignment="Top" Margin="0,5,0,0"/>
+                        <StackPanel Grid.Column="1" Margin="14,0,16,0">
+                          <TextBlock Text="{Binding Nome}" FontWeight="SemiBold"/>
+                          <TextBlock Text="{Binding Sintesi}" Classes="sotto" Margin="0,3,0,0"/>
+                          <ToggleButton x:Name="apri" Classes="apri" Content="dettagli" Margin="0,7,0,0"/>
+                          <SelectableTextBlock Text="{Binding Dettagli}" TextWrapping="Wrap" Foreground="{StaticResource bTestoTenue}"
+                                               FontSize="12.5" LineHeight="19" Margin="15,6,0,2" IsVisible="{Binding #apri.IsChecked}"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="{Binding Valore}" Classes="valore" Foreground="{StaticResource bTestoTenue}"
+                                   MaxWidth="230" TextAlignment="Right" VerticalAlignment="Top" Margin="0,1,0,0"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+            </Grid>
+          </ScrollViewer>
+        </Panel>
+
+        <!-- ─────────── CONNESSIONE ─────────── -->
+        <ScrollViewer x:Name="vistaConnessione" Classes="pagina" IsVisible="False">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="860"/></Grid.ColumnDefinitions>
+          <StackPanel Classes="contenuto">
+            <TextBlock x:Name="txtConnessioneStato" Classes="sotto" Margin="0,0,0,16"/>
+            <ItemsControl x:Name="listaGruppi">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="c:Gruppo">
+                  <Border Classes="scheda" Margin="0,0,0,16">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Titolo}" Classes="nome"/>
+                      <TextBlock Text="{Binding Sottotitolo}" Classes="sotto" Margin="0,3,0,14"/>
+                      <ItemsControl ItemsSource="{Binding Voci}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="c:Voce">
+                            <Grid ColumnDefinitions="210,*" Margin="0,0,0,11">
+                              <TextBlock Text="{Binding Etichetta}" Classes="sotto"/>
+                              <StackPanel Grid.Column="1">
+                                <SelectableTextBlock Text="{Binding Valore}" TextWrapping="Wrap" FontFamily="{StaticResource fMono}" FontSize="13"/>
+                                <TextBlock Text="{Binding Spiegazione}" Classes="nota" Margin="0,3,0,0"/>
+                              </StackPanel>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border x:Name="pnlEditorRete" Classes="scheda" IsVisible="False">
+              <StackPanel>
+                <TextBlock Text="Cambia indirizzo IP e DNS" Classes="nome"/>
+                <TextBlock x:Name="txtSchedaRete" Classes="sotto" Margin="0,3,0,0"/>
+                <TextBlock Classes="sotto" Margin="0,6,0,18"
+                           Text="Prima di cambiare qualcosa NetSonar salva la configurazione attuale. Dopo il cambio controlla che Internet risponda: se non risponde, ti propone di rimettere quella di prima. In ogni caso la ritrovi in Ripristino."/>
+
+                <TextBlock Text="INDIRIZZO IP" Classes="etichetta" Margin="0,0,0,9"/>
+                <WrapPanel>
+                  <RadioButton x:Name="rbIpAuto"  GroupName="ip" Classes="chip" Content="Automatico (dal router)"/>
+                  <RadioButton x:Name="rbIpFisso" GroupName="ip" Classes="chip" Content="Fisso (lo scelgo io)"/>
+                </WrapPanel>
+                <TextBlock x:Name="txtNotaIp" Classes="nota" Margin="0,2,0,0"/>
+                <Grid x:Name="grigliaIp" ColumnDefinitions="*,*,*" ColumnSpacing="14" Margin="0,10,0,0">
+                  <StackPanel>
+                    <TextBlock Text="Indirizzo del PC" Classes="nota"/>
+                    <TextBox x:Name="txtIp"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="Maschera di sottorete" Classes="nota"/>
+                    <TextBox x:Name="txtMaschera"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Text="Gateway (il router)" Classes="nota"/>
+                    <TextBox x:Name="txtGateway"/>
+                  </StackPanel>
+                </Grid>
+
+                <TextBlock Text="SERVER DNS" Classes="etichetta" Margin="0,24,0,9"/>
+                <WrapPanel x:Name="pnlProfiliDns"/>
+                <TextBlock x:Name="txtDescrizioneDns" Classes="nota" Margin="0,2,0,0"/>
+                <Grid x:Name="grigliaDns" ColumnDefinitions="*,*,*" ColumnSpacing="14" Margin="0,10,0,0">
+                  <StackPanel>
+                    <TextBlock Text="DNS primario" Classes="nota"/>
+                    <TextBox x:Name="txtDns1"/>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="DNS alternativo" Classes="nota"/>
+                    <TextBox x:Name="txtDns2"/>
+                  </StackPanel>
+                </Grid>
+                <CheckBox x:Name="chkDnsCifrato" Margin="0,16,0,0" Content="Cifra le richieste (DNS-over-TLS)"/>
+                <TextBlock x:Name="txtNotaCifrato" Classes="nota" Margin="30,4,0,0"/>
+
+                <TextBlock x:Name="txtProblemiRete" Classes="sotto" Foreground="{StaticResource bRosso}" Margin="0,16,0,0" IsVisible="False"/>
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,20,0,0">
+                  <Button x:Name="btnApplicaRete" Classes="primario piccolo" Content="Applica questa configurazione"/>
+                  <Button x:Name="btnAnnullaRete" Classes="piccolo" Content="Rimetti i valori attuali"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ─────────── CORREZIONI ─────────── -->
+        <ScrollViewer x:Name="vistaCorrezioni" Classes="pagina" IsVisible="False">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="860"/></Grid.ColumnDefinitions>
+          <StackPanel Classes="contenuto">
+            <TextBlock x:Name="txtCorrezioniVuote" Classes="sotto" Margin="0,0,0,16"
+                       Text="Fai prima l'analisi: qui compariranno le correzioni proposte."/>
+            <ItemsControl x:Name="listaCorrezioni">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="a:VoceCorrezione">
+                  <Border Classes="scheda" Padding="16,14">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <CheckBox IsChecked="{Binding Scelto}" VerticalAlignment="Top" AutomationProperties.Name="{Binding Nome}"/>
+                      <StackPanel Grid.Column="1" Margin="14,0,0,0">
+                        <Grid ColumnDefinitions="*,Auto">
+                          <TextBlock Text="{Binding Nome}" FontWeight="SemiBold"/>
+                          <Border Grid.Column="1" Background="{Binding ColoreRischio}" CornerRadius="4" Padding="7,2" VerticalAlignment="Top">
+                            <TextBlock Text="{Binding EtichettaRischio}" FontSize="11" FontFamily="{StaticResource fMono}"
+                                       Foreground="{StaticResource bFondo}"/>
+                          </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding Sintesi}" Classes="sotto" Margin="0,5,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,9,0,0">
+                          <TextBlock Text="{Binding Da}" Classes="valore" Foreground="{StaticResource bTestoTenue}"/>
+                          <TextBlock Text="  →  " Classes="valore" Foreground="{StaticResource bTestoTenue}"/>
+                          <TextBlock Text="{Binding A}" Classes="valore" Foreground="{StaticResource bAccento}"/>
+                        </StackPanel>
+                        <ToggleButton x:Name="apri" Classes="apri" Content="perché" Margin="0,10,0,0"/>
+                        <TextBlock Text="{Binding Spiegazione}" Classes="sotto" Margin="15,9,0,4" IsVisible="{Binding #apri.IsChecked}"/>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ─────────── RIPRISTINO ─────────── -->
+        <ScrollViewer x:Name="vistaRipristino" Classes="pagina" IsVisible="False">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="860"/></Grid.ColumnDefinitions>
+          <StackPanel Classes="contenuto">
+            <TextBlock Classes="sotto" Margin="0,0,0,16"
+                       Text="Ogni volta che applichi qualcosa, NetSonar salva prima i valori che c'erano. Qui li trovi tutti, dal più recente: scegli cosa rimettere com'era e premi Ripristina."/>
+            <Button x:Name="btnApriCartella" Classes="piccolo" Content="Apri la cartella" Margin="0,0,0,20"/>
+            <TextBlock x:Name="txtRipristiniVuoti" IsVisible="False"
+                       Text="Non ci sono punti di ripristino: con NetSonar non hai ancora applicato nessuna modifica."/>
+            <ItemsControl x:Name="listaRipristini">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="a:PuntoVista">
+                  <Border Classes="scheda">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Titolo}" Classes="nome"/>
+                      <TextBlock Text="{Binding Sottotitolo}" Classes="sotto" Margin="0,3,0,14"/>
+                      <ItemsControl ItemsSource="{Binding Voci}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="a:VoceRipristinoVista">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,11">
+                              <CheckBox IsChecked="{Binding Scelto}" VerticalAlignment="Top" AutomationProperties.Name="{Binding Nome}"/>
+                              <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                <TextBlock Text="{Binding Nome}"/>
+                                <TextBlock Text="{Binding Descrizione}" Classes="valore" FontSize="12"
+                                           Foreground="{StaticResource bTestoTenue}" Margin="0,2,0,0"/>
+                              </StackPanel>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,6,0,0">
+                        <Button Classes="primario piccolo" Content="Ripristina le voci scelte" Click="Ripristina_Click"/>
+                        <Button Classes="piccolo" Content="Elimina questo punto" Click="EliminaRipristino_Click"/>
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ─────────── QUALITÀ ─────────── -->
+        <ScrollViewer x:Name="vistaQualita" Classes="pagina" IsVisible="False">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="860"/></Grid.ColumnDefinitions>
+          <StackPanel Classes="contenuto">
+            <TextBlock Classes="sotto" Margin="0,0,0,18"
+                       Text="Misura quanto è regolare la connessione e, soprattutto, quanto peggiora quando la linea è piena. È la prova che distingue una connessione buona da una che sembra buona."/>
+            <Button x:Name="btnQualita" Classes="primario" Content="Esegui la prova (circa 15 secondi)"/>
+            <TextBlock x:Name="txtQualitaStato" Classes="sotto" Margin="0,14,0,0" IsVisible="False"/>
+            <TextBlock x:Name="txtQualitaAvviso" Classes="sotto" Foreground="{StaticResource bAmbra}" Margin="0,16,0,0" IsVisible="False"/>
+            <ItemsControl x:Name="listaVoti" Margin="0,20,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="a:VoceVoto">
+                  <Border Classes="scheda">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <Border Width="54" Height="54" CornerRadius="27" Background="{StaticResource bSuperficieAlta}" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding Lettera}" Foreground="{Binding Colore}" FontSize="19" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="18,0,0,0">
+                        <TextBlock Text="{Binding Titolo}" Classes="nome"/>
+                        <TextBlock Text="{Binding Giudizio}" Foreground="{Binding Colore}" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding Dati}" Classes="valore" FontSize="12" Foreground="{StaticResource bTestoTenue}"
+                                   Margin="0,7,0,0" IsVisible="{Binding Dati, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        <TextBlock Text="{Binding Spiegazione}" Classes="sotto" Margin="0,8,0,0"/>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ─────────── INTERFERENZE ─────────── -->
+        <ScrollViewer x:Name="vistaInterferenze" Classes="pagina" IsVisible="False">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="860"/></Grid.ColumnDefinitions>
+          <StackPanel Classes="contenuto">
+            <TextBlock Classes="sotto" Margin="0,0,0,18"
+                       Text="Cerca cosa si mette fra il tuo PC e Internet: VPN, firewall in conflitto, proxy, programmi che aprono il traffico cifrato."/>
+            <Button x:Name="btnInterferenze" Classes="primario" Content="Cerca interferenze"/>
+            <TextBlock x:Name="txtInterferenzeStato" Classes="sotto" Margin="0,14,0,0" IsVisible="False"/>
+            <ItemsControl x:Name="listaInterferenze" Margin="0,20,0,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="a:VoceInterferenza">
+                  <Border Classes="scheda">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Titolo}" Classes="nome" Foreground="{Binding Colore}"/>
+                      <TextBlock Text="{Binding Dettaglio}" Classes="valore" FontSize="12" Foreground="{StaticResource bTestoTenue}" Margin="0,6,0,0"/>
+                      <TextBlock Text="{Binding Spiegazione}" Classes="sotto" Margin="0,11,0,0"/>
+                      <TextBlock Text="COSA FARE" Classes="etichetta" Margin="0,13,0,5"/>
+                      <TextBlock Text="{Binding CosaFare}" Classes="sotto"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- ─────────── GUIDA ─────────── -->
+        <ScrollViewer x:Name="vistaGuida" Classes="pagina" IsVisible="False">
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="760"/></Grid.ColumnDefinitions>
+          <StackPanel x:Name="pnlGuida" Classes="contenuto"/>
+            </Grid>
+        </ScrollViewer>
+      </Panel>
+
+      <!-- barra inferiore -->
+      <Border Grid.Row="2" Background="{StaticResource bSuperficie}" BorderBrush="{StaticResource bLinea}" BorderThickness="0,1,0,0"
+              Padding="34,14" MinHeight="70">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock x:Name="txtStato" Classes="sotto" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Text="Pronto."/>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+            <Button x:Name="btnRianalizza" Content="Rianalizza" IsVisible="False"/>
+            <Button x:Name="btnApplica" Classes="primario" Content="Applica le correzioni scelte" IsVisible="False"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>

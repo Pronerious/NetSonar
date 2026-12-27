@@ -14,6 +14,11 @@
     <Description>Assistente di connessione: analizza la rete, spiega cosa trova e corregge solo il necessario.</Description>
   </PropertyGroup>
 
+  <!-- Sorgenti condivisi con la versione Linux: stesso codice, compilato in entrambe -->
+  <ItemGroup>
+    <Compile Include="..\NetSonar.Comune\**\*.cs" LinkBase="Comune" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="System.Management" Version="8.0.0" />
     <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.0" />

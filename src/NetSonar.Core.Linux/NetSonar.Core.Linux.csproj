@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>NetSonar.Core</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <AssemblyTitle>NetSonar Core (Linux)</AssemblyTitle>
+    <Description>Assistente di connessione: analizza la rete, spiega cosa trova e corregge solo il necessario.</Description>
+  </PropertyGroup>
+
+  <!-- Sorgenti condivisi con la versione Windows: stesso codice, compilato in entrambe -->
+  <ItemGroup>
+    <Compile Include="..\NetSonar.Comune\**\*.cs" LinkBase="Comune" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>NetSonar</vendor>
+  <vendor_url>https://github.com/Pronerious/NetSonar</vendor_url>
+
+  <action id="io.github.pronerious.netsonar.sysctl">
+    <description>Change the kernel network parameters</description>
+    <description xml:lang="it">Cambiare i parametri di rete del kernel</description>
+    <message>Authentication is required to change the kernel network parameters</message>
+    <message xml:lang="it">NetSonar chiede la password per cambiare i parametri di rete del kernel</message>
+    <icon_name>io.github.pronerious.netsonar</icon_name>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/netsonar/netsonar-sysctl</annotate>
+  </action>
+</policyconfig>

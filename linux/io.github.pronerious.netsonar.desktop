@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=NetSonar
+GenericName=Connection Assistant
+GenericName[it]=Assistente di connessione
+Comment=Measure the network, explain what was found and fix only what is needed
+Comment[it]=Misura la rete, spiega cosa trova e corregge solo il necessario
+Exec=netsonar
+Icon=io.github.pronerious.netsonar
+Terminal=false
+Categories=Network;
+Keywords=network;MTU;DNS;ping;latency;lag;VPN;rete;latenza;
+StartupNotify=true
+StartupWMClass=netsonar

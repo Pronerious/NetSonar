@@ -1,0 +1,86 @@
+#!/usr/bin/bash
+#
+# L'unica parte di NetSonar che gira come root, avviata da pkexec.
+# Cambia quattro parametri di rete del kernel e li salva in un solo file.
+#
+# Uso: netsonar-sysctl (imposta|togli) CHIAVE VALORE [...]
+#   imposta  attiva il valore e lo salva: resta dopo il riavvio
+#   togli    attiva il valore (quello di prima) e toglie la chiave dal file
+#
+# Ogni argomento viene controllato prima di toccare qualcosa: o passano tutti o nessuno.
+
+set -euo pipefail
+export PATH=/usr/bin LC_ALL=C
+umask 022
+
+readonly FILE=/etc/sysctl.d/90-netsonar.conf
+readonly CHIAVI=(net.core.default_qdisc net.ipv4.tcp_congestion_control net.ipv4.tcp_mtu_probing net.ipv4.tcp_rmem)
+
+errore() { echo "$1" >&2; exit 1; }
+
+valido() { # chiave valore
+    case $1 in
+        net.core.default_qdisc | net.ipv4.tcp_congestion_control) [[ $2 =~ ^[a-z0-9_]{1,15}$ ]] ;;
+        net.ipv4.tcp_mtu_probing) [[ $2 =~ ^[012]$ ]] ;;
+        net.ipv4.tcp_rmem) [[ $2 =~ ^[0-9]{4,9}\ [0-9]{4,9}\ [0-9]{4,9}$ ]] ;;
+        *) return 1 ;;
+    esac
+}
+
+(( EUID == 0 )) || errore "Va eseguito come root."
+(( $# > 0 && $# % 3 == 0 )) || errore "Uso: netsonar-sysctl (imposta|togli) CHIAVE VALORE [...]"
+
+# 1. Il file attuale, tenendo solo ciò che riconosciamo.
+declare -A salvati=()
+if [[ -f $FILE ]]; then
+    while IFS='=' read -r chiave valore; do
+        chiave=${chiave//[[:space:]]/}
+        read -ra parti <<<"${valore:-}"
+        valore=${parti[*]}
+        if valido "$chiave" "$valore"; then salvati[$chiave]=$valore; fi
+    done < <(grep -E '^net\.' "$FILE" || true)
+fi
+
+# 2. Controllo di tutti gli argomenti.
+da_attivare=()
+while (( $# > 0 )); do
+    azione=$1 chiave=$2 valore=$3
+    shift 3
+    valido "$chiave" "$valore" || errore "Valore non ammesso: $chiave = $valore"
+    case $azione in
+        imposta) salvati[$chiave]=$valore ;;
+        togli) unset "salvati[$chiave]" ;;
+        *) errore "Azione sconosciuta: $azione" ;;
+    esac
+    da_attivare+=("$chiave" "$valore")
+done
+
+# 3. Attivazione. Se una non riesce si rimettono quelle già cambiate e il file non si tocca.
+fatti=()
+for (( i = 0; i < ${#da_attivare[@]}; i += 2 )); do
+    chiave=${da_attivare[i]} valore=${da_attivare[i+1]}
+    prima=$(sysctl -n "$chiave" | tr '\t' ' ')
+    if ! messaggio=$(sysctl -qw "$chiave=$valore" 2>&1); then
+        for (( j = 0; j < ${#fatti[@]}; j += 2 )); do
+            sysctl -qw "${fatti[j]}=${fatti[j+1]}" || true
+        done
+        errore "Il kernel ha rifiutato $chiave = $valore: $messaggio"
+    fi
+    fatti+=("$chiave" "$prima")
+done
+
+# 4. Salvataggio, sostituendo il file in un colpo solo.
+if (( ${#salvati[@]} == 0 )); then
+    rm -f "$FILE"
+else
+    nuovo=$(mktemp /etc/sysctl.d/.netsonar.XXXXXX)
+    trap 'rm -f "$nuovo"' EXIT
+    {
+        echo "# Scritto da NetSonar. Per annullare usa la pagina Ripristino del programma."
+        for chiave in "${CHIAVI[@]}"; do
+            if [[ -v salvati[$chiave] ]]; then echo "$chiave = ${salvati[$chiave]}"; fi
+        done
+    } > "$nuovo"
+    chmod 644 "$nuovo"
+    mv -f "$nuovo" "$FILE"
+fi

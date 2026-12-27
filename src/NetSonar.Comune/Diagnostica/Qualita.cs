@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics;
-using System.Net.NetworkInformation;
 
 namespace NetSonar.Core.Diagnostica;
 
@@ -107,7 +106,7 @@ public sealed class RefertoQualita
 /// da 10 a 300 millisecondi è peggiore, per giocare, di una da cento megabit che
 /// resta a 12.
 /// </summary>
-public static class AnalisiQualita
+public static partial class AnalisiQualita
 {
     private static readonly string[] Bersagli = { "1.1.1.1", "8.8.8.8", "9.9.9.9" };
 
@@ -190,13 +189,7 @@ public static class AnalisiQualita
         for (int i = 0; i < 2; i++)
         {
             ct.ThrowIfCancellationRequested();
-            try
-            {
-                using var p = new Ping();
-                var r = await p.SendPingAsync(bersaglio, 1500);
-                if (r.Status == IPStatus.Success) return true;
-            }
-            catch { }
+            if (await EcoAsync(bersaglio, 1500) is not null) return true;
         }
         return false;
     }
@@ -211,17 +204,11 @@ public static class AnalisiQualita
         for (int i = 0; i < campioni; i++)
         {
             ct.ThrowIfCancellationRequested();
-            try
+            if (await EcoAsync(bersaglio, 1500) is double tempo)
             {
-                using var p = new Ping();
-                var r = await p.SendPingAsync(bersaglio, 1500);
-                if (r.Status == IPStatus.Success)
-                {
-                    ricevuti++;
-                    tempi.Add(r.RoundtripTime);
-                }
+                ricevuti++;
+                tempi.Add(tempo);
             }
-            catch { }
 
             if (i < campioni - 1) await Task.Delay(intervalloMs, ct);
         }

@@ -45,3 +45,8 @@ desktop.ini
 
 # Installatore e pacchetti generati da crea-installer.ps1
 artefatti/
+
+# Pacchetto per CachyOS e Arch generato da makepkg
+linux/src/
+linux/pkg/
+*.pkg.tar.zst

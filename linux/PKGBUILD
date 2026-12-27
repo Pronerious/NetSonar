@@ -1,0 +1,50 @@
+# Maintainer: Pr0n3
+#
+# Compila i sorgenti di questa stessa cartella, senza scaricarli:
+#   cd linux && makepkg -si
+
+_radice=${startdir:-$PWD}/..
+
+pkgname=netsonar
+# La versione sta in un posto solo, valido anche per Windows.
+pkgver=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$_radice/src/Directory.Build.props")
+pkgrel=1
+pkgdesc="Assistente di connessione: misura la rete, spiega cosa trova e corregge solo il necessario"
+arch=(x86_64)
+url="https://github.com/Pronerious/NetSonar"
+license=(MIT)
+depends=(dotnet-runtime-10.0 networkmanager polkit ethtool iproute2 iw procps-ng
+         fontconfig hicolor-icon-theme)
+makedepends=(dotnet-sdk-10.0 librsvg)
+options=(!strip !debug)
+
+build() {
+    export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+    local progetto
+    for progetto in NetSonar.App.Linux NetSonar.Terminale; do
+        dotnet publish "$_radice/src/$progetto" -c Release -r linux-x64 --no-self-contained \
+            -p:PublishReadyToRun=true --artifacts-path "$srcdir/artefatti" -o "$srcdir/programma"
+    done
+}
+
+package() {
+    local id=io.github.pronerious.netsonar dir="$pkgdir/usr/lib/netsonar"
+
+    install -d "$dir" "$pkgdir/usr/bin"
+    cp -r --no-preserve=ownership "$srcdir/programma/." "$dir/"
+    find "$dir" -type f -exec chmod 644 {} +
+    chmod 755 "$dir/netsonar" "$dir/netsonar-cli"
+    ln -s /usr/lib/netsonar/netsonar /usr/lib/netsonar/netsonar-cli "$pkgdir/usr/bin/"
+
+    install -m755 "$_radice/linux/netsonar-sysctl" "$dir/"
+    install -Dm644 "$_radice/linux/$id.policy" -t "$pkgdir/usr/share/polkit-1/actions/"
+    install -Dm644 "$_radice/linux/$id.desktop" -t "$pkgdir/usr/share/applications/"
+    install -Dm644 "$_radice/LICENSE" -t "$pkgdir/usr/share/licenses/$pkgname/"
+
+    local svg="$_radice/src/NetSonar.App.Linux/Risorse/netsonar.svg" icone="$pkgdir/usr/share/icons/hicolor" lato
+    install -Dm644 "$svg" "$icone/scalable/apps/$id.svg"
+    for lato in 32 48 128 256; do
+        install -d "$icone/${lato}x$lato/apps"
+        rsvg-convert -w $lato -h $lato "$svg" -o "$icone/${lato}x$lato/apps/$id.png"
+    done
+}

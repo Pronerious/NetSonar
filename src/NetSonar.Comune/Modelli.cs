@@ -55,8 +55,18 @@ public sealed class Referto
     public bool RichiedeRiavvioPc { get; set; }
     public bool RichiedeRiavvioScheda { get; set; }
 
+    /// <summary>Vero se il problema va segnalato ma il programma non può correggerlo (un cavo rovinato, per esempio).</summary>
+    public bool SoloSegnalazione { get; set; }
+
+    /// <summary>
+    /// Vero per una scelta possibile che non corregge un difetto: si propone, ma non
+    /// conta fra le cose da sistemare e non viene selezionata da sola.
+    /// </summary>
+    public bool Facoltativa { get; set; }
+
     /// <summary>Vero se esiste una correzione applicabile per questo referto.</summary>
-    public bool Correggibile => Esito is Esito.DaMigliorare or Esito.Problema;
+    public bool Correggibile => !SoloSegnalazione
+        && (Facoltativa || Esito is Esito.DaMigliorare or Esito.Problema);
 
     /// <summary>Valore grezzo attuale, salvato per il ripristino.</summary>
     public string? ValoreGrezzoOriginale { get; set; }

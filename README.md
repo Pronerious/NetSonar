@@ -9,6 +9,18 @@ comprensibile cosa ha trovato e applica solo le correzioni che servono a quella 
 
 ---
 
+**Su CachyOS e Arch** c'è una versione nativa, con controlli pensati per Linux:
+
+```
+cd linux && makepkg -si
+```
+
+Installa `netsonar` (interfaccia grafica, Wayland o X11) e `netsonar-cli` (da terminale).
+Le correzioni finiscono nel profilo di NetworkManager e in `/etc/sysctl.d/90-netsonar.conf`;
+il programma gira sempre da utente normale. Il resto di questa pagina descrive la versione Windows.
+
+---
+
 ## Perché esiste
 
 Quasi tutti i programmi che «ottimizzano la rete» applicano la stessa lista di modifiche
@@ -121,11 +133,16 @@ dotnet run --project src\NetSonar.Console
 
 ```
 src/
-  NetSonar.Core/          il motore: nessuna dipendenza dall'interfaccia
+  NetSonar.Comune/        sorgenti condivisi fra Windows e Linux
+  NetSonar.Core.Linux/    il motore per Linux
+  NetSonar.App.Linux/     interfaccia Avalonia
+  NetSonar.Terminale/     netsonar-cli
+  NetSonar.Core/          il motore per Windows: nessuna dipendenza dall'interfaccia
     Rilevatori/           un controllo per classe
     Diagnostica/          qualità della linea e interferenze
   NetSonar.App/           interfaccia WPF
   NetSonar.Console/       banco di prova del motore
+linux/                    pacchetto per CachyOS e Arch
 docs/                     guida per l'utente e documentazione tecnica
 strumenti-powershell/     gli script da cui è nato il programma
 archivio/                 registri storici del primo intervento manuale

@@ -7,11 +7,8 @@ namespace NetSonar.Core;
 /// Mette insieme i rilevatori, li esegue e coordina applicazione e ripristino.
 /// L'interfaccia grafica parla solo con questa classe.
 /// </summary>
-public sealed class Motore
+public sealed partial class Motore
 {
-    /// <summary>Id della voce di ripristino che conserva indirizzo IP e DNS.</summary>
-    public const string IdConfigurazioneIp = "rete.configurazione-ip";
-
     private readonly List<IRilevatore> _rilevatori = new();
 
     public IReadOnlyList<IRilevatore> Rilevatori => _rilevatori;
@@ -188,32 +185,6 @@ public sealed class Motore
     // Ripristino
     // ------------------------------------------------------------------
 
-    /// <summary>Tutti i punti di ripristino salvati, dal più recente. I file illeggibili si saltano.</summary>
-    public static List<(string Percorso, PuntoRipristino Punto)> ElencaPuntiRipristino(string cartella)
-    {
-        var elenco = new List<(string, PuntoRipristino)>();
-        if (!Directory.Exists(cartella)) return elenco;
-
-        foreach (var file in Directory.EnumerateFiles(cartella, "ripristino-*.json"))
-        {
-            try
-            {
-                var punto = JsonSerializer.Deserialize<PuntoRipristino>(File.ReadAllText(file), OpzioniJson);
-                if (punto is not null && punto.Voci.Count > 0) elenco.Add((file, punto));
-            }
-            catch { /* file rovinato o di un'altra versione: non deve bloccare l'elenco */ }
-        }
-
-        return elenco.OrderByDescending(x => x.Item2.Creato).ToList();
-    }
-
-    public static async Task<PuntoRipristino> LeggiPuntoAsync(string percorsoFile, CancellationToken ct = default)
-    {
-        var json = await File.ReadAllTextAsync(percorsoFile, ct);
-        return JsonSerializer.Deserialize<PuntoRipristino>(json, OpzioniJson)
-               ?? throw new InvalidDataException("Punto di ripristino illeggibile.");
-    }
-
     /// <summary>
     /// Rimette i valori salvati in un punto di ripristino. Non serve aver fatto
     /// l'analisi: la scheda si ritrova dal GUID salvato nel punto.
@@ -316,18 +287,6 @@ public sealed class Motore
 
     // ------------------------------------------------------------------
 
-    private static async Task<string> SalvaAsync(PuntoRipristino punto, string cartella, CancellationToken ct)
-    {
-        Directory.CreateDirectory(cartella);
-        string nome = $"ripristino-{punto.Creato:yyyyMMdd-HHmmss}";
-        string percorso = Path.Combine(cartella, nome + ".json");
-        for (int n = 2; File.Exists(percorso); n++)
-            percorso = Path.Combine(cartella, $"{nome}-{n}.json");
-
-        await File.WriteAllTextAsync(percorso, JsonSerializer.Serialize(punto, OpzioniJson), ct);
-        return percorso;
-    }
-
     /// <summary>
     /// Dopo un riavvio della scheda aspetta che torni su con indirizzo e gateway,
     /// invece di un'attesa fissa: una rianalisi lanciata troppo presto troverebbe
@@ -351,10 +310,4 @@ public sealed class Motore
             await Task.Delay(1000, ct);
         }
     }
-
-    public static readonly JsonSerializerOptions OpzioniJson = new()
-    {
-        WriteIndented = true,
-        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-    };
 }
