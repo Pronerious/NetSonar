@@ -1,0 +1,3 @@
+
+# File per Linux: con gli a capo di Windows makepkg e gli script non funzionano
+linux/** text eol=lf
